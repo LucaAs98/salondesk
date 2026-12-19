@@ -27,7 +27,7 @@ export function ForgotPasswordForm() {
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-semibold tracking-tight">
+        <CardTitle className="text-xl font-bold tracking-tight">
           Recupera la password
         </CardTitle>
         <CardDescription>
@@ -53,7 +53,7 @@ export function ForgotPasswordForm() {
               required
               disabled={isPending}
               aria-invalid={Boolean(state.fieldErrors?.email)}
-              className="h-9"
+              className="h-10"
             />
             {state.fieldErrors?.email ? (
               <p className="text-xs text-destructive">
@@ -65,7 +65,7 @@ export function ForgotPasswordForm() {
           <Button
             type="submit"
             size="lg"
-            className="w-full"
+            className="h-10 w-full"
             disabled={isPending}
           >
             {isPending ? (

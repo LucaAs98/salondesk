@@ -4,18 +4,30 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  ChevronsUpDown,
   Clock,
   LayoutDashboard,
   LogOut,
+  MapPin,
+  Phone,
   Scissors,
   Sparkles,
   Users,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
 import { type MembershipRole } from "@/lib/dashboard/queries";
+import { LiveClock } from "@/components/dashboard/live-clock";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import { Separator } from "@/components/ui/separator";
 import {
   Sidebar,
@@ -36,6 +48,9 @@ import {
 
 interface DashboardShellProps {
   salonName: string | null;
+  salonAddress?: string | null;
+  salonPhone?: string | null;
+  salonTimezone?: string;
   role: MembershipRole | null;
   userDisplayName: string;
   userEmail: string | null;
@@ -91,6 +106,9 @@ const NAV_ITEMS = [
 
 export function DashboardShell({
   salonName,
+  salonAddress,
+  salonPhone,
+  salonTimezone = "Europe/Rome",
   role,
   userDisplayName,
   userEmail,
@@ -111,11 +129,28 @@ export function DashboardShell({
               <p className="truncate text-sm font-bold tracking-tight text-sidebar-foreground">
                 SalonDesk
               </p>
-              <p className="truncate text-xs text-sidebar-foreground/70">
+              <p className="truncate text-xs text-sidebar-foreground/75">
                 {salonName ?? "Nessun salone attivo"}
               </p>
             </div>
           </div>
+
+          {salonAddress || salonPhone ? (
+            <div className="mt-2 space-y-1 border-t border-sidebar-border/70 pt-2 text-[11px] text-sidebar-foreground/65 group-data-[collapsible=icon]:hidden">
+              {salonAddress ? (
+                <p className="flex items-start gap-1.5 leading-snug">
+                  <MapPin className="mt-0.5 size-3 shrink-0" />
+                  <span className="line-clamp-2">{salonAddress}</span>
+                </p>
+              ) : null}
+              {salonPhone ? (
+                <p className="flex items-center gap-1.5">
+                  <Phone className="size-3 shrink-0" />
+                  <span className="truncate">{salonPhone}</span>
+                </p>
+              ) : null}
+            </div>
+          ) : null}
         </SidebarHeader>
 
         <SidebarContent>
@@ -161,49 +196,93 @@ export function DashboardShell({
           </SidebarGroup>
         </SidebarContent>
 
-        <SidebarFooter className="border-t border-sidebar-border p-3">
-          <div className="flex items-center gap-2.5 overflow-hidden">
-            <Avatar className="size-8 shrink-0">
-              <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
-                {initials}
-              </AvatarFallback>
-            </Avatar>
-            <div className="min-w-0 flex-1 group-data-[collapsible=icon]:hidden">
-              <p className="truncate text-sm font-semibold text-sidebar-foreground">
-                {userDisplayName}
-              </p>
-              {userEmail ? (
-                <p className="truncate text-xs text-sidebar-foreground/65">
-                  {userEmail}
-                </p>
-              ) : null}
-            </div>
-          </div>
+        <SidebarFooter className="border-t border-sidebar-border p-2">
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <DropdownMenu>
+                <DropdownMenuTrigger
+                  render={
+                    <SidebarMenuButton
+                      size="lg"
+                      tooltip={userDisplayName}
+                      className="data-[popup-open]:bg-sidebar-accent data-[popup-open]:text-sidebar-accent-foreground"
+                    />
+                  }
+                >
+                  <Avatar className="size-8 shrink-0">
+                    <AvatarFallback className="bg-sidebar-accent text-xs font-semibold text-sidebar-accent-foreground">
+                      {initials}
+                    </AvatarFallback>
+                  </Avatar>
+                  <div className="min-w-0 flex-1 text-left group-data-[collapsible=icon]:hidden">
+                    <p className="truncate text-sm font-semibold text-sidebar-foreground">
+                      {userDisplayName}
+                    </p>
+                    {userEmail ? (
+                      <p className="truncate text-xs text-sidebar-foreground/65">
+                        {userEmail}
+                      </p>
+                    ) : null}
+                  </div>
+                  <ChevronsUpDown className="ml-auto size-4 shrink-0 text-sidebar-foreground/65 group-data-[collapsible=icon]:hidden" />
+                </DropdownMenuTrigger>
+
+                <DropdownMenuContent
+                  side="top"
+                  align="end"
+                  sideOffset={8}
+                  className="min-w-56"
+                >
+                  <DropdownMenuGroup>
+                    <DropdownMenuLabel className="font-normal">
+                      <div className="flex flex-col space-y-0.5">
+                        <p className="truncate text-sm font-semibold text-foreground">
+                          {userDisplayName}
+                        </p>
+                        {userEmail ? (
+                          <p className="truncate text-xs text-muted-foreground">
+                            {userEmail}
+                          </p>
+                        ) : null}
+                      </div>
+                    </DropdownMenuLabel>
+                  </DropdownMenuGroup>
+                  <DropdownMenuSeparator />
+                  <form action={logoutAction}>
+                    <DropdownMenuItem
+                      variant="destructive"
+                      render={
+                        <button type="submit" className="w-full cursor-pointer" />
+                      }
+                    >
+                      <LogOut className="size-4" />
+                      <span>Esci</span>
+                    </DropdownMenuItem>
+                  </form>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset>
+      <SidebarInset className="min-w-0">
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <SidebarTrigger />
-            <Separator orientation="vertical" className="h-4" />
-            <span className="text-sm font-medium">Dashboard</span>
+          <div className="flex min-w-0 flex-1 items-center gap-2.5">
+            <SidebarTrigger className="shrink-0" />
+            <Separator orientation="vertical" className="h-4 shrink-0" />
+            <span className="truncate text-sm font-semibold">Dashboard</span>
             {role ? (
-              <Badge variant="secondary" className="hidden sm:inline-flex">
+              <Badge variant="secondary" className="shrink-0">
                 {ROLE_LABELS[role]}
               </Badge>
             ) : null}
           </div>
 
-          <form action={logoutAction}>
-            <Button type="submit" variant="outline" size="sm">
-              <LogOut className="size-3.5" />
-              Esci
-            </Button>
-          </form>
+          <LiveClock timeZone={salonTimezone} />
         </header>
 
-        <div className="flex-1 bg-muted/30 p-4 sm:p-6">{children}</div>
+        <div className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6">{children}</div>
       </SidebarInset>
     </SidebarProvider>
   );

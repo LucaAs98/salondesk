@@ -79,12 +79,12 @@ export function AuthShell({ children }: AuthShellProps) {
         </p>
       </aside>
 
-      <main className="flex flex-col items-center justify-center bg-muted/30 px-4 py-10 sm:px-6 lg:px-10">
+      <main className="flex flex-col items-center justify-center bg-muted/30 px-4 py-8 sm:px-6 sm:py-10 lg:px-10">
         <div className="mb-6 flex items-center gap-2.5 lg:hidden">
           <div className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
             <Scissors className="size-4" />
           </div>
-          <span className="text-lg font-semibold tracking-tight">SalonDesk</span>
+          <span className="text-lg font-bold tracking-tight">SalonDesk</span>
         </div>
 
         <div className="w-full max-w-md">{children}</div>

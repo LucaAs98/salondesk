@@ -27,7 +27,7 @@ export function ResetPasswordForm() {
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-semibold tracking-tight">
+        <CardTitle className="text-xl font-bold tracking-tight">
           Imposta nuova password
         </CardTitle>
         <CardDescription>
@@ -51,7 +51,7 @@ export function ResetPasswordForm() {
               required
               disabled={isPending}
               aria-invalid={Boolean(state.fieldErrors?.password)}
-              className="h-9"
+              className="h-10"
             />
             {state.fieldErrors?.password ? (
               <p className="text-xs text-destructive">
@@ -74,7 +74,7 @@ export function ResetPasswordForm() {
               required
               disabled={isPending}
               aria-invalid={Boolean(state.fieldErrors?.confirmPassword)}
-              className="h-9"
+              className="h-10"
             />
             {state.fieldErrors?.confirmPassword ? (
               <p className="text-xs text-destructive">
@@ -86,7 +86,7 @@ export function ResetPasswordForm() {
           <Button
             type="submit"
             size="lg"
-            className="w-full"
+            className="h-10 w-full"
             disabled={isPending}
           >
             {isPending ? (

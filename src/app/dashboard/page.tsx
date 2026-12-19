@@ -6,8 +6,6 @@ import {
   CalendarClock,
   CalendarDays,
   Euro,
-  MapPin,
-  Phone,
   Sparkles,
   Store,
   TrendingUp,
@@ -16,7 +14,6 @@ import {
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AppointmentStatusBadge } from "@/components/dashboard/status-badge";
-import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -146,37 +143,14 @@ async function DashboardContent() {
   return (
     <DashboardShell
       salonName={salon.name}
+      salonAddress={salon.address}
+      salonPhone={salon.phone}
+      salonTimezone={salon.timezone}
       role={role}
       userDisplayName={displayName}
       userEmail={data.user.email}
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold tracking-tight">
-              {salon.name}
-            </h1>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-              {salon.address ? (
-                <span className="inline-flex items-center gap-1">
-                  <MapPin className="size-3.5" />
-                  {salon.address}
-                </span>
-              ) : null}
-              {salon.phone ? (
-                <span className="inline-flex items-center gap-1">
-                  <Phone className="size-3.5" />
-                  {salon.phone}
-                </span>
-              ) : null}
-            </div>
-          </div>
-
-          <Badge variant="outline" className="w-fit text-xs">
-            Fuso orario: {salon.timezone}
-          </Badge>
-        </div>
-
         {/* 4 KPI essenziali */}
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
@@ -187,7 +161,7 @@ async function DashboardContent() {
               <CalendarDays className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {kpis.todayAppointmentsCount}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -204,7 +178,7 @@ async function DashboardContent() {
               <Euro className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {formatCurrency(kpis.todayEstimatedRevenue)}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -221,7 +195,7 @@ async function DashboardContent() {
               <Users className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {kpis.totalCustomersCount}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -238,7 +212,7 @@ async function DashboardContent() {
               <Sparkles className="size-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">
+              <div className="text-2xl font-bold tabular-nums">
                 {kpis.activeServicesCount}
               </div>
               <p className="text-xs text-muted-foreground">
@@ -251,7 +225,7 @@ async function DashboardContent() {
         {/* Area principale a 2 colonne */}
         <div className="grid gap-6 lg:grid-cols-3">
           {/* Prossimi appuntamenti */}
-          <Card className="lg:col-span-2">
+          <Card className="min-w-0 lg:col-span-2">
             <CardHeader>
               <CardTitle className="text-base">Prossimi appuntamenti</CardTitle>
               <CardDescription>
@@ -306,14 +280,14 @@ async function DashboardContent() {
                             <div className="font-medium">
                               {appointment.customerName}
                             </div>
-                            <div className="text-xs text-muted-foreground md:hidden">
+                            <div className="max-w-[180px] truncate text-xs text-muted-foreground md:hidden">
                               {servicesSummary}
                             </div>
                           </TableCell>
                           <TableCell className="hidden max-w-[220px] truncate text-sm text-muted-foreground md:table-cell">
                             {servicesSummary}
                           </TableCell>
-                          <TableCell className="text-right font-medium whitespace-nowrap">
+                          <TableCell className="text-right font-medium tabular-nums whitespace-nowrap">
                             {formatCurrency(appointment.totalAmount)}
                           </TableCell>
                           <TableCell className="text-right">
@@ -329,7 +303,7 @@ async function DashboardContent() {
           </Card>
 
           {/* Colonna destra: Servizi richiesti & Assenze */}
-          <div className="flex flex-col gap-6">
+          <div className="flex min-w-0 flex-col gap-6">
             <Card>
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between">
