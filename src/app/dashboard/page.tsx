@@ -1,12 +1,22 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { redirect } from "next/navigation";
-import { CalendarDays, LogOut, Scissors, ShieldCheck, Store } from "lucide-react";
-import { createClient } from "@/lib/supabase/server";
-import { logoutAction } from "@/lib/auth/actions";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  CalendarClock,
+  CalendarDays,
+  Euro,
+  MapPin,
+  Phone,
+  Sparkles,
+  Store,
+  TrendingUp,
+  Users,
+} from "lucide-react";
+import { getDashboardData } from "@/lib/dashboard/queries";
+import { DashboardShell } from "@/components/dashboard/dashboard-shell";
+import { AppointmentStatusBadge } from "@/components/dashboard/status-badge";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -14,157 +24,415 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
 import { Skeleton } from "@/components/ui/skeleton";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 export const metadata: Metadata = {
   title: "Dashboard | SalonDesk",
-  description: "Area riservata SalonDesk.",
+  description: "Panoramica operativa del salone SalonDesk.",
 };
 
-function getInitials(nameOrEmail: string): string {
-  const parts = nameOrEmail.trim().split(/\s+/);
-  if (parts.length >= 2) {
-    return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
-  }
-  return nameOrEmail.slice(0, 2).toUpperCase();
+function formatCurrency(amount: number): string {
+  return new Intl.NumberFormat("it-IT", {
+    style: "currency",
+    currency: "EUR",
+  }).format(amount);
+}
+
+function formatDayAndTime(
+  startsAtIso: string,
+  endsAtIso: string,
+  timeZone: string
+) {
+  const start = new Date(startsAtIso);
+  const end = new Date(endsAtIso);
+
+  const dayLabel = new Intl.DateTimeFormat("it-IT", {
+    timeZone,
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+  }).format(start);
+
+  const timeFormatter = new Intl.DateTimeFormat("it-IT", {
+    timeZone,
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+  return {
+    dayLabel,
+    timeRange: `${timeFormatter.format(start)} – ${timeFormatter.format(end)}`,
+  };
+}
+
+function formatDateRange(
+  startsAtIso: string,
+  endsAtIso: string,
+  timeZone: string
+): string {
+  const start = new Date(startsAtIso);
+  const end = new Date(endsAtIso);
+
+  const dateFormatter = new Intl.DateTimeFormat("it-IT", {
+    timeZone,
+    day: "2-digit",
+    month: "short",
+  });
+
+  const startStr = dateFormatter.format(start);
+  const endStr = dateFormatter.format(end);
+
+  return startStr === endStr ? startStr : `${startStr} – ${endStr}`;
 }
 
 async function DashboardContent() {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
+  await io();
 
-  if (error || !user) {
+  const data = await getDashboardData();
+  if (!data) {
     redirect("/login");
   }
 
-  const fullName =
-    typeof user.user_metadata?.full_name === "string" &&
-    user.user_metadata.full_name.trim().length > 0
-      ? user.user_metadata.full_name.trim()
-      : null;
+  const displayName = data.user.fullName ?? data.user.email ?? "Utente";
 
-  const displayName = fullName ?? user.email ?? "Utente";
-  const initials = getInitials(displayName);
+  if (!data.salon) {
+    return (
+      <DashboardShell
+        salonName={null}
+        role={null}
+        userDisplayName={displayName}
+        userEmail={data.user.email}
+      >
+        <div className="mx-auto max-w-2xl py-8">
+          <Card>
+            <CardHeader>
+              <div className="flex items-center gap-2.5">
+                <div className="flex size-9 items-center justify-center rounded-lg bg-muted">
+                  <Store className="size-4 text-muted-foreground" />
+                </div>
+                <div>
+                  <CardTitle>Nessun salone associato</CardTitle>
+                  <CardDescription>
+                    Il tuo account è autenticato come {displayName}, ma non è
+                    ancora collegato a un salone attivo.
+                  </CardDescription>
+                </div>
+              </div>
+            </CardHeader>
+            <CardContent className="space-y-2 text-sm text-muted-foreground">
+              <p>
+                Per l&apos;ambiente dimostrativo locale, esegui il seed di
+                SalonDesk dopo aver creato l&apos;utente proprietario oppure
+                associa una membership attiva al tuo profilo.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </DashboardShell>
+    );
+  }
+
+  const { salon, role, kpis, upcomingAppointments, upcomingTimeOff, topServices } =
+    data;
 
   return (
-    <div className="flex min-h-dvh flex-col bg-muted/30">
-      <header className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between px-4 sm:px-6">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <Scissors className="size-4" />
+    <DashboardShell
+      salonName={salon.name}
+      role={role}
+      userDisplayName={displayName}
+      userEmail={data.user.email}
+    >
+      <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+        <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+          <div className="space-y-1">
+            <h1 className="text-2xl font-semibold tracking-tight">
+              {salon.name}
+            </h1>
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
+              {salon.address ? (
+                <span className="inline-flex items-center gap-1">
+                  <MapPin className="size-3.5" />
+                  {salon.address}
+                </span>
+              ) : null}
+              {salon.phone ? (
+                <span className="inline-flex items-center gap-1">
+                  <Phone className="size-3.5" />
+                  {salon.phone}
+                </span>
+              ) : null}
             </div>
-            <span className="font-semibold tracking-tight">SalonDesk</span>
-            <Badge variant="secondary" className="hidden sm:inline-flex">
-              Area riservata
-            </Badge>
           </div>
 
-          <div className="flex items-center gap-3">
-            <div className="hidden items-center gap-2.5 text-right sm:flex">
-              <div className="leading-tight">
-                <p className="text-sm font-medium">{displayName}</p>
-                {fullName && user.email ? (
-                  <p className="text-xs text-muted-foreground">{user.email}</p>
-                ) : null}
-              </div>
-              <Avatar className="size-8">
-                <AvatarFallback className="text-xs font-medium">
-                  {initials}
-                </AvatarFallback>
-              </Avatar>
-            </div>
+          <Badge variant="outline" className="w-fit text-xs">
+            Fuso orario: {salon.timezone}
+          </Badge>
+        </div>
 
-            <form action={logoutAction}>
-              <Button type="submit" variant="outline" size="sm">
-                <LogOut className="size-3.5" />
-                Esci
-              </Button>
-            </form>
+        {/* 4 KPI essenziali */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">
+                Appuntamenti oggi
+              </CardTitle>
+              <CalendarDays className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {kpis.todayAppointmentsCount}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {kpis.todayConfirmedCount} confermati / completati
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">
+                Valore stimato oggi
+              </CardTitle>
+              <Euro className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {formatCurrency(kpis.todayEstimatedRevenue)}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Esclusi annullati e assenti
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">
+                Clienti in archivio
+              </CardTitle>
+              <Users className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {kpis.totalCustomersCount}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Anagrafica attiva del salone
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <CardTitle className="text-sm font-medium">
+                Servizi attivi
+              </CardTitle>
+              <Sparkles className="size-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">
+                {kpis.activeServicesCount}
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Trattamenti disponibili a listino
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Area principale a 2 colonne */}
+        <div className="grid gap-6 lg:grid-cols-3">
+          {/* Prossimi appuntamenti */}
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="text-base">Prossimi appuntamenti</CardTitle>
+              <CardDescription>
+                Agenda di oggi e dei prossimi 14 giorni in ordine cronologico.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {upcomingAppointments.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  Nessun appuntamento programmato nei prossimi 14 giorni.
+                </p>
+              ) : (
+                <Table>
+                  <TableHeader>
+                    <TableRow>
+                      <TableHead>Data e ora</TableHead>
+                      <TableHead>Cliente</TableHead>
+                      <TableHead className="hidden md:table-cell">
+                        Servizi
+                      </TableHead>
+                      <TableHead className="text-right">Importo</TableHead>
+                      <TableHead className="text-right">Stato</TableHead>
+                    </TableRow>
+                  </TableHeader>
+                  <TableBody>
+                    {upcomingAppointments.map((appointment) => {
+                      const { dayLabel, timeRange } = formatDayAndTime(
+                        appointment.startsAt,
+                        appointment.endsAt,
+                        salon.timezone
+                      );
+                      const servicesSummary =
+                        appointment.services
+                          .map((s) =>
+                            s.quantity > 1
+                              ? `${s.serviceName} ×${s.quantity}`
+                              : s.serviceName
+                          )
+                          .join(", ") || "—";
+
+                      return (
+                        <TableRow key={appointment.id}>
+                          <TableCell className="whitespace-nowrap">
+                            <div className="font-medium capitalize">
+                              {dayLabel}
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                              {timeRange}
+                            </div>
+                          </TableCell>
+                          <TableCell>
+                            <div className="font-medium">
+                              {appointment.customerName}
+                            </div>
+                            <div className="text-xs text-muted-foreground md:hidden">
+                              {servicesSummary}
+                            </div>
+                          </TableCell>
+                          <TableCell className="hidden max-w-[220px] truncate text-sm text-muted-foreground md:table-cell">
+                            {servicesSummary}
+                          </TableCell>
+                          <TableCell className="text-right font-medium whitespace-nowrap">
+                            {formatCurrency(appointment.totalAmount)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <AppointmentStatusBadge status={appointment.status} />
+                          </TableCell>
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Colonna destra: Servizi richiesti & Assenze */}
+          <div className="flex flex-col gap-6">
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">
+                    Servizi più richiesti
+                  </CardTitle>
+                  <TrendingUp className="size-4 text-muted-foreground" />
+                </div>
+                <CardDescription>
+                  Basato sugli appuntamenti registrati.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {topServices.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Nessun dato sui servizi disponibile.
+                  </p>
+                ) : (
+                  <ul className="space-y-3">
+                    {topServices.map((service) => (
+                      <li
+                        key={service.name}
+                        className="flex items-center justify-between gap-2 text-sm"
+                      >
+                        <div className="min-w-0">
+                          <p className="truncate font-medium">{service.name}</p>
+                          <p className="text-xs text-muted-foreground">
+                            {service.bookingsCount}{" "}
+                            {service.bookingsCount === 1
+                              ? "prenotazione"
+                              : "prenotazioni"}
+                          </p>
+                        </div>
+                        <span className="shrink-0 font-medium tabular-nums">
+                          {formatCurrency(service.totalRevenue)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader className="pb-3">
+                <div className="flex items-center justify-between">
+                  <CardTitle className="text-base">
+                    Prossime assenze e ferie
+                  </CardTitle>
+                  <CalendarClock className="size-4 text-muted-foreground" />
+                </div>
+                <CardDescription>
+                  Periodi di indisponibilità programmati.
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                {upcomingTimeOff.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Nessuna assenza o chiusura programmata.
+                  </p>
+                ) : (
+                  <ul className="space-y-3">
+                    {upcomingTimeOff.map((item) => (
+                      <li
+                        key={item.id}
+                        className="flex flex-col gap-0.5 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
+                      >
+                        <span className="font-medium">
+                          {formatDateRange(
+                            item.startsAt,
+                            item.endsAt,
+                            salon.timezone
+                          )}
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          {item.reason ?? "Assenza programmata"}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </CardContent>
+            </Card>
           </div>
         </div>
-      </header>
-
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-6 px-4 py-8 sm:px-6">
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight">
-            Benvenuto, {displayName}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Questa è la dashboard provvisoria di SalonDesk. Il tuo account è
-            autenticato e pronto per i prossimi moduli del gestionale.
-          </p>
-        </div>
-
-        <Separator />
-
-        <div className="grid gap-4 md:grid-cols-3">
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">
-                  Sessione autenticata
-                </CardTitle>
-                <ShieldCheck className="size-4 text-emerald-600 dark:text-emerald-400" />
-              </div>
-              <CardDescription>Verifica lato server attiva</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-1 text-xs text-muted-foreground">
-              <p className="truncate font-mono text-foreground">{user.email}</p>
-              <p>Identità verificata tramite Supabase SSR.</p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">
-                  Configurazione salone
-                </CardTitle>
-                <Store className="size-4 text-muted-foreground" />
-              </div>
-              <CardDescription>Prossimo step</CardDescription>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              La creazione del salone e l&apos;associazione tramite membership
-              verranno integrate nei prossimi passaggi.
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-2">
-              <div className="flex items-center justify-between">
-                <CardTitle className="text-sm font-medium">
-                  Agenda e appuntamenti
-                </CardTitle>
-                <CalendarDays className="size-4 text-muted-foreground" />
-              </div>
-              <CardDescription>In preparazione</CardDescription>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground">
-              Calendario poltrone, servizi e gestione clienti saranno disponibili
-              qui.
-            </CardContent>
-          </Card>
-        </div>
-      </main>
-    </div>
+      </div>
+    </DashboardShell>
   );
 }
 
 function DashboardFallback() {
   return (
-    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-8 sm:px-6">
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
       <Skeleton className="h-8 w-64" />
-      <Skeleton className="h-4 w-96" />
-      <div className="grid gap-4 md:grid-cols-3">
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
-        <Skeleton className="h-32 w-full rounded-xl" />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+        <Skeleton className="h-28 w-full rounded-xl" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-3">
+        <Skeleton className="h-80 w-full rounded-xl lg:col-span-2" />
+        <Skeleton className="h-80 w-full rounded-xl" />
       </div>
     </div>
   );
