@@ -43,7 +43,7 @@ export function AuthShell({ children }: AuthShellProps) {
             <p className="text-xs font-medium tracking-widest text-amber-400/90 uppercase">
               Gestionale SaaS per Saloni
             </p>
-            <h1 className="text-3xl leading-tight font-semibold tracking-tight text-white">
+            <h1 className="font-heading text-3xl leading-tight font-semibold tracking-tight text-white">
               Il controllo completo per barbieri e parrucchieri moderni.
             </h1>
             <p className="text-sm leading-relaxed text-zinc-400">

@@ -57,6 +57,10 @@ Il tema è centralizzato in `src/app/globals.css` (token CSS usati da Tailwind v
 - `.dark` — valori per la modalità scura;
 - `--chart-*` — colori dei grafici.
 
+I font sono caricati in `src/app/layout.tsx` tramite `next/font/google`: Plus Jakarta Sans
+(`--font-sans`, usato anche per `--font-heading`) e Geist Mono (`--font-geist-mono`).
+Per cambiare font basta sostituire i loader nel layout; i token sono in `src/app/globals.css`.
+
 I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 (`src/lib/appointments/calendar.ts`). Locale, valuta e fuso orario di default sono in
 `src/lib/config.ts` (`APP_LOCALE`, `APP_CURRENCY`, `DEFAULT_TIMEZONE`).
