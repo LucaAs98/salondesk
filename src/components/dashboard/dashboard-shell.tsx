@@ -54,6 +54,7 @@ interface DashboardShellProps {
   role: MembershipRole | null;
   userDisplayName: string;
   userEmail: string | null;
+  title?: string;
   children: React.ReactNode;
 }
 
@@ -82,7 +83,7 @@ const NAV_ITEMS = [
     title: "Agenda",
     href: "/dashboard/appointments",
     icon: CalendarDays,
-    ready: false,
+    ready: true,
   },
   {
     title: "Clienti",
@@ -112,6 +113,7 @@ export function DashboardShell({
   role,
   userDisplayName,
   userEmail,
+  title = "Dashboard",
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
@@ -271,7 +273,7 @@ export function DashboardShell({
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <SidebarTrigger className="shrink-0" />
             <Separator orientation="vertical" className="h-4 shrink-0" />
-            <span className="truncate text-sm font-semibold">Dashboard</span>
+            <span className="truncate text-sm font-semibold">{title}</span>
             {role ? (
               <Badge variant="secondary" className="shrink-0">
                 {ROLE_LABELS[role]}

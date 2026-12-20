@@ -1,0 +1,62 @@
+import { createClient } from "@/lib/supabase/server";
+
+export interface SalonContext {
+  userId: string;
+  userEmail: string | null;
+  fullName: string | null;
+  salonId: string;
+  salonName: string;
+  timezone: string;
+  role: string;
+  membershipId: string;
+}
+
+function getMetadataFullName(value: unknown): string | null {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  return trimmed.length > 0 ? trimmed : null;
+}
+
+export async function getSalonContext(): Promise<SalonContext | null> {
+  const supabase = await createClient();
+  const {
+    data: { user },
+    error: userError,
+  } = await supabase.auth.getUser();
+
+  if (userError || !user) {
+    return null;
+  }
+
+  const { data: membership, error: membershipError } = await supabase
+    .from("memberships")
+    .select("id, role, salon:salons(id, name, timezone)")
+    .eq("user_id", user.id)
+    .eq("is_active", true)
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle();
+
+  if (membershipError || !membership) {
+    return null;
+  }
+
+  const rawSalon = membership.salon;
+  const salon = Array.isArray(rawSalon) ? rawSalon[0] : rawSalon;
+  if (!salon) {
+    return null;
+  }
+
+  return {
+    userId: user.id,
+    userEmail: user.email ?? null,
+    fullName: getMetadataFullName(user.user_metadata?.full_name),
+    salonId: salon.id,
+    salonName: salon.name,
+    timezone: salon.timezone || "Europe/Rome",
+    role: String(membership.role),
+    membershipId: membership.id,
+  };
+}
