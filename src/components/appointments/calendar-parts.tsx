@@ -17,7 +17,10 @@ import {
   type AgendaAppointment,
   type AgendaTimeOff,
 } from "@/lib/appointments/queries";
-import { STATUS_LABELS } from "@/lib/appointments/validation";
+import {
+  isActiveAppointmentStatus,
+  STATUS_LABELS,
+} from "@/lib/appointments/validation";
 
 const STATUS_DOT: Record<AgendaAppointment["status"], string> = {
   SCHEDULED: "bg-amber-500",
@@ -91,8 +94,7 @@ export function CalendarAppointmentBlock({
   lanes = 1,
   onSelect,
 }: CalendarAppointmentBlockProps) {
-  const isInactive =
-    appointment.status === "CANCELLED" || appointment.status === "NO_SHOW";
+  const isInactive = !isActiveAppointmentStatus(appointment.status);
   const compact = position.height < 52;
   const services =
     appointment.services

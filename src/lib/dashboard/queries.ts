@@ -1,13 +1,12 @@
+﻿import { isActiveAppointmentStatus } from "@/lib/appointments/validation";
+import { DEFAULT_TIMEZONE } from "@/lib/config";
+import {
+  type AppointmentStatus,
+  type MembershipRole,
+} from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
-export type MembershipRole = "OWNER" | "ADMIN" | "STAFF";
-
-export type AppointmentStatus =
-  | "SCHEDULED"
-  | "CONFIRMED"
-  | "COMPLETED"
-  | "CANCELLED"
-  | "NO_SHOW";
+export type { AppointmentStatus, MembershipRole } from "@/lib/domain/types";
 
 export interface DashboardSalon {
   id: string;
@@ -147,10 +146,10 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     phone: salonRow.phone,
     email: salonRow.email,
     address: salonRow.address,
-    timezone: salonRow.timezone || "Europe/Rome",
+    timezone: salonRow.timezone || DEFAULT_TIMEZONE,
   };
 
-  const role = membershipData.role as MembershipRole;
+  const role = membershipData.role;
   const now = new Date();
   const todayKey = getDatePartsInTimeZone(now, salon.timezone);
 
@@ -224,7 +223,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
       id: row.id,
       startsAt: row.starts_at,
       endsAt: row.ends_at,
-      status: row.status as AppointmentStatus,
+      status: row.status,
       notes: row.notes,
       customerName,
       customerPhone: customer?.phone ?? null,
@@ -242,7 +241,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
   ).length;
 
   const todayEstimatedRevenue = todayAppointments
-    .filter((a) => a.status !== "CANCELLED" && a.status !== "NO_SHOW")
+    .filter((a) => isActiveAppointmentStatus(a.status))
     .reduce((sum, a) => sum + a.totalAmount, 0);
 
   // Upcoming appointments: from today onwards, excluding cancelled/no-show if future, limited to 8
@@ -303,3 +302,5 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     topServices,
   };
 }
+
+

@@ -11,6 +11,8 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
+import { formatCurrency } from "@/lib/appointments/format";
+import { APP_LOCALE } from "@/lib/config";
 import { getDashboardData } from "@/lib/dashboard/queries";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AppointmentStatusBadge } from "@/components/dashboard/status-badge";
@@ -36,13 +38,6 @@ export const metadata: Metadata = {
   description: "Panoramica operativa del salone SalonDesk.",
 };
 
-function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("it-IT", {
-    style: "currency",
-    currency: "EUR",
-  }).format(amount);
-}
-
 function formatDayAndTime(
   startsAtIso: string,
   endsAtIso: string,
@@ -51,14 +46,14 @@ function formatDayAndTime(
   const start = new Date(startsAtIso);
   const end = new Date(endsAtIso);
 
-  const dayLabel = new Intl.DateTimeFormat("it-IT", {
+  const dayLabel = new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     weekday: "short",
     day: "2-digit",
     month: "short",
   }).format(start);
 
-  const timeFormatter = new Intl.DateTimeFormat("it-IT", {
+  const timeFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -78,7 +73,7 @@ function formatDateRange(
   const start = new Date(startsAtIso);
   const end = new Date(endsAtIso);
 
-  const dateFormatter = new Intl.DateTimeFormat("it-IT", {
+  const dateFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     day: "2-digit",
     month: "short",

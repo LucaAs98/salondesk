@@ -1,3 +1,5 @@
+import { DEFAULT_TIMEZONE } from "@/lib/config";
+import { type MembershipRole } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
 export interface SalonContext {
@@ -7,7 +9,7 @@ export interface SalonContext {
   salonId: string;
   salonName: string;
   timezone: string;
-  role: string;
+  role: MembershipRole;
   membershipId: string;
 }
 
@@ -55,8 +57,8 @@ export async function getSalonContext(): Promise<SalonContext | null> {
     fullName: getMetadataFullName(user.user_metadata?.full_name),
     salonId: salon.id,
     salonName: salon.name,
-    timezone: salon.timezone || "Europe/Rome",
-    role: String(membership.role),
+    timezone: salon.timezone || DEFAULT_TIMEZONE,
+    role: membership.role,
     membershipId: membership.id,
   };
 }

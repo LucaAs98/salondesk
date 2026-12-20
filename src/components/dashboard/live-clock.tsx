@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Clock } from "lucide-react";
+import { APP_LOCALE, DEFAULT_TIMEZONE } from "@/lib/config";
 
 interface LiveClockProps {
   timeZone?: string;
@@ -20,7 +21,7 @@ function getServerSecond(): number | null {
   return null;
 }
 
-export function LiveClock({ timeZone = "Europe/Rome" }: LiveClockProps) {
+export function LiveClock({ timeZone = DEFAULT_TIMEZONE }: LiveClockProps) {
   const currentSecond = React.useSyncExternalStore(
     subscribeToSecond,
     getClientSecond,
@@ -38,14 +39,14 @@ export function LiveClock({ timeZone = "Europe/Rome" }: LiveClockProps) {
 
   const now = new Date(currentSecond * 1000);
 
-  const dateLabel = new Intl.DateTimeFormat("it-IT", {
+  const dateLabel = new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     weekday: "short",
     day: "numeric",
     month: "short",
   }).format(now);
 
-  const timeLabel = new Intl.DateTimeFormat("it-IT", {
+  const timeLabel = new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",

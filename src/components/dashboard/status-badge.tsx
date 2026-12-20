@@ -1,5 +1,5 @@
-import { Badge } from "@/components/ui/badge";
-import { type AppointmentStatus } from "@/lib/dashboard/queries";
+﻿import { Badge } from "@/components/ui/badge";
+import { type AppointmentStatus } from "@/lib/domain/types";
 
 const STATUS_CONFIG: Record<
   AppointmentStatus,
@@ -43,3 +43,4 @@ export function AppointmentStatusBadge({
     </Badge>
   );
 }
+

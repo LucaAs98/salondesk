@@ -2,6 +2,21 @@ import { type EmailOtpType } from "@supabase/supabase-js";
 import { NextResponse, type NextRequest } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+const EMAIL_OTP_TYPES = [
+  "signup",
+  "invite",
+  "magiclink",
+  "recovery",
+  "email_change",
+  "email",
+] as const satisfies readonly EmailOtpType[];
+
+const emailOtpTypeSet: ReadonlySet<string> = new Set(EMAIL_OTP_TYPES);
+
+function isEmailOtpType(value: string): value is EmailOtpType {
+  return emailOtpTypeSet.has(value);
+}
+
 function getSafeRedirectPath(nextParam: string | null): string {
   if (!nextParam || !nextParam.startsWith("/") || nextParam.startsWith("//")) {
     return "/dashboard";
@@ -13,7 +28,8 @@ export async function GET(request: NextRequest) {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
   const tokenHash = searchParams.get("token_hash");
-  const type = searchParams.get("type") as EmailOtpType | null;
+  const rawType = searchParams.get("type");
+  const type = rawType && isEmailOtpType(rawType) ? rawType : null;
   const nextPath = getSafeRedirectPath(searchParams.get("next"));
 
   const supabase = await createClient();

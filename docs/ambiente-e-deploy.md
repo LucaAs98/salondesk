@@ -47,3 +47,25 @@ in `.env.local` (sconsigliato).
 - `npm run col` — sviluppo contro **remoto** (legge `.env.remote` e avvia Next sovrascrivendo le env Supabase per quel processo). Utile per testare contro il DB hosted.
 
 > `npm run col` non modifica `.env.local`: l'override vale solo per quel processo.
+
+## Tema / branding
+
+Il tema è centralizzato in `src/app/globals.css` (token CSS usati da Tailwind v4 e shadcn/ui):
+- `--brand` / `--brand-foreground` e `--primary` / `--primary-foreground` — colori principali;
+- `--radius` — arrotondamento globale;
+- `--sidebar*` — colori della barra laterale;
+- `.dark` — valori per la modalità scura;
+- `--chart-*` — colori dei grafici.
+
+I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
+(`src/lib/appointments/calendar.ts`). Locale, valuta e fuso orario di default sono in
+`src/lib/config.ts` (`APP_LOCALE`, `APP_CURRENCY`, `DEFAULT_TIMEZONE`).
+
+## Checklist pre-pubblicazione (Vercel)
+
+- [x] Build di produzione: `npm run build` (verificare anche `npx tsc --noEmit` e `npm run lint`).
+- [x] Env vars Vercel: solo `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (da `.env.remote`).
+- [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
+- [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
+- [x] Migration allineate tra locale e remote (`npx supabase migration list --linked`).
+- [ ] Funzionalità ancora fuori dall'MVP demo (es. gestione servizi/clienti, multi-salone, onboarding): da valutare prima della pubblicazione "completa".

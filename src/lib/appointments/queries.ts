@@ -1,9 +1,9 @@
-import { createClient } from "@/lib/supabase/server";
+﻿import { createClient } from "@/lib/supabase/server";
 import { getLocalDateKey } from "@/lib/appointments/date";
 import {
   type AppointmentStatus,
   type MembershipRole,
-} from "@/lib/dashboard/queries";
+} from "@/lib/domain/types";
 import { type SalonContext } from "@/lib/appointments/context";
 import { isAppointmentStatus } from "@/lib/appointments/validation";
 
@@ -192,7 +192,7 @@ export async function getAgendaData(
 
   const staff: AgendaStaff[] = (staffRes.data ?? []).map((row) => ({
     id: row.id,
-    role: row.role as MembershipRole,
+    role: row.role,
     isCurrentUser: row.user_id === context.userId,
     label:
       row.user_id === context.userId
@@ -219,3 +219,5 @@ export async function getAgendaData(
 
   return { appointments, timeOff, staff, customers, services, todayKey };
 }
+
+

@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -15,7 +15,8 @@ import {
   Users,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
-import { type MembershipRole } from "@/lib/dashboard/queries";
+import { DEFAULT_TIMEZONE } from "@/lib/config";
+import { type MembershipRole } from "@/lib/domain/types";
 import { LiveClock } from "@/components/dashboard/live-clock";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -109,7 +110,7 @@ export function DashboardShell({
   salonName,
   salonAddress,
   salonPhone,
-  salonTimezone = "Europe/Rome",
+  salonTimezone = DEFAULT_TIMEZONE,
   role,
   userDisplayName,
   userEmail,
@@ -289,3 +290,4 @@ export function DashboardShell({
     </SidebarProvider>
   );
 }
+

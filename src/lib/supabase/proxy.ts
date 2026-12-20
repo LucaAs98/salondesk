@@ -1,78 +1,64 @@
 ﻿import { createServerClient } from "@supabase/ssr";
-import { NextResponse, type NextRequest } from "next/server";
+import { type NextRequest, NextResponse } from "next/server";
+import { type Database } from "@/lib/supabase/database.types";
+import { getSupabaseEnv } from "@/lib/supabase/env";
 
-const AUTH_ROUTES = new Set(["/login", "/register", "/forgot-password"]);
-const PROTECTED_PREFIXES = ["/dashboard", "/reset-password"];
-
-function redirectWithCookies(
-  request: NextRequest,
-  supabaseResponse: NextResponse,
-  pathname: string
-) {
-  const url = request.nextUrl.clone();
-  url.pathname = pathname;
-  url.search = "";
-
-  const redirectResponse = NextResponse.redirect(url);
-  supabaseResponse.cookies.getAll().forEach((cookie) => {
-    redirectResponse.cookies.set(cookie);
-  });
-
-  return redirectResponse;
-}
-
+/**
+ * Aggiorna la sessione Supabase e gestisce la protezione delle route.
+ * Chiamato dal file proxy.ts alla radice di src/.
+ */
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({ request });
+  const { url, publishableKey } = getSupabaseEnv();
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet, headers) {
-          cookiesToSet.forEach(({ name, value }) => {
-            request.cookies.set(name, value);
-          });
-
-          supabaseResponse = NextResponse.next({ request });
-
-          cookiesToSet.forEach(({ name, value, options }) => {
-            supabaseResponse.cookies.set(name, value, options);
-          });
-
-          Object.entries(headers).forEach(([name, value]) => {
-            supabaseResponse.headers.set(name, value);
-          });
-        },
+  const supabase = createServerClient<Database>(url, publishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
       },
-    }
-  );
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) =>
+          request.cookies.set(name, value)
+        );
+        supabaseResponse = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) =>
+          supabaseResponse.cookies.set(name, value, options)
+        );
+      },
+    },
+  });
 
-  const { data } = await supabase.auth.getClaims();
-  const isAuthenticated = Boolean(data?.claims);
+  // Usa getUser() (non getSession()) per validare il token lato server.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  const isAuthenticated = !!user;
   const { pathname } = request.nextUrl;
 
-  const isProtectedRoute = PROTECTED_PREFIXES.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
-  );
+  const isProtectedRoute = pathname.startsWith("/dashboard");
+  const isAuthRoute =
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register") ||
+    pathname.startsWith("/forgot-password") ||
+    pathname.startsWith("/reset-password");
 
   if (!isAuthenticated && isProtectedRoute) {
-    return redirectWithCookies(request, supabaseResponse, "/login");
+    const loginUrl = request.nextUrl.clone();
+    loginUrl.pathname = "/login";
+    loginUrl.searchParams.set("next", pathname);
+    return NextResponse.redirect(loginUrl);
   }
 
-  if (isAuthenticated && AUTH_ROUTES.has(pathname)) {
-    return redirectWithCookies(request, supabaseResponse, "/dashboard");
-  }
-
-  if (pathname === "/") {
-    return redirectWithCookies(
-      request,
-      supabaseResponse,
-      isAuthenticated ? "/dashboard" : "/login"
-    );
+  if (isAuthenticated && isAuthRoute) {
+    // /reset-password è accessibile anche da autenticati (sessione recovery).
+    if (pathname.startsWith("/reset-password")) {
+      return supabaseResponse;
+    }
+    const dashboardUrl = request.nextUrl.clone();
+    dashboardUrl.pathname = "/dashboard";
+    dashboardUrl.search = "";
+    return NextResponse.redirect(dashboardUrl);
   }
 
   return supabaseResponse;

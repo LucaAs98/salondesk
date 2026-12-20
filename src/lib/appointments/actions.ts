@@ -13,7 +13,8 @@ import {
   type AgendaActionState,
   getStringValue,
   hasAgendaErrors,
-  isAppointmentStatus,
+  isActiveAppointmentStatus,
+  isCreatableAppointmentStatus,
   normalizeUuid,
 } from "@/lib/appointments/validation";
 import { createClient } from "@/lib/supabase/server";
@@ -41,6 +42,7 @@ export async function createAppointmentAction(
   const dateKey = normalizeDateKey(typeof rawDate === "string" ? rawDate : null);
   const startTime = getStringValue(formData.get("startTime"));
   const rawStatus = getStringValue(formData.get("status"));
+  const status = isCreatableAppointmentStatus(rawStatus) ? rawStatus : null;
   const notes = getStringValue(formData.get("notes"));
   const serviceIds = Array.from(
     new Set(
@@ -63,7 +65,7 @@ export async function createAppointmentAction(
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
     fieldErrors.startTime = "Inserisci un orario valido.";
   }
-  if (!isAppointmentStatus(rawStatus)) {
+  if (!status) {
     fieldErrors.form = "Stato appuntamento non valido.";
   }
   if (!serviceIds.length) {
@@ -73,7 +75,7 @@ export async function createAppointmentAction(
     fieldErrors.notes = "Le note non devono superare 500 caratteri.";
   }
 
-  if (hasAgendaErrors(fieldErrors)) {
+  if (hasAgendaErrors(fieldErrors) || !status) {
     return {
       status: "error",
       message: "Controlla i campi evidenziati.",
@@ -161,8 +163,7 @@ export async function createAppointmentAction(
   ]);
 
   const hasAppointmentConflict = (appointmentsRes.data ?? []).some(
-    (appointment) =>
-      appointment.status !== "CANCELLED" && appointment.status !== "NO_SHOW"
+    (appointment) => isActiveAppointmentStatus(appointment.status)
   );
 
   if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {
@@ -183,7 +184,7 @@ export async function createAppointmentAction(
       staff_id: staffId,
       starts_at: startsIso,
       ends_at: endsIso,
-      status: rawStatus as "SCHEDULED" | "CONFIRMED",
+      status,
       notes: notes || null,
     })
     .select("id")
@@ -348,8 +349,7 @@ export async function rescheduleAppointmentAction(
   ]);
 
   const hasAppointmentConflict = (appointmentsRes.data ?? []).some(
-    (appointment) =>
-      appointment.status !== "CANCELLED" && appointment.status !== "NO_SHOW"
+    (appointment) => isActiveAppointmentStatus(appointment.status)
   );
 
   if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {

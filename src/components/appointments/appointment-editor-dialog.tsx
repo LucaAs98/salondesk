@@ -12,7 +12,12 @@ import {
   type AgendaServiceOption,
   type AgendaStaff,
 } from "@/lib/appointments/queries";
-import { INITIAL_AGENDA_STATE, type AgendaActionState } from "@/lib/appointments/validation";
+import {
+  CREATABLE_APPOINTMENT_STATUSES,
+  INITIAL_AGENDA_STATE,
+  type AgendaActionState,
+  STATUS_LABELS,
+} from "@/lib/appointments/validation";
 import { AuthAlert } from "@/components/auth/auth-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -170,9 +175,18 @@ export function AppointmentEditorDialog({
 
               <div className="space-y-1.5">
                 <Label htmlFor="appt-status">Stato</Label>
-                <select id="appt-status" name="status" defaultValue="SCHEDULED" disabled={isPending} className={selectClassName}>
-                  <option value="SCHEDULED">Programmato</option>
-                  <option value="CONFIRMED">Confermato</option>
+                <select
+                  id="appt-status"
+                  name="status"
+                  defaultValue={CREATABLE_APPOINTMENT_STATUSES[0]}
+                  disabled={isPending}
+                  className={selectClassName}
+                >
+                  {CREATABLE_APPOINTMENT_STATUSES.map((status) => (
+                    <option key={status} value={status}>
+                      {STATUS_LABELS[status]}
+                    </option>
+                  ))}
                 </select>
               </div>
 

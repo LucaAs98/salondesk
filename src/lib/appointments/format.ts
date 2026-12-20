@@ -1,15 +1,16 @@
-import { addDays, format, parseISO } from "date-fns";
+import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale/it";
+import { APP_CURRENCY, APP_LOCALE } from "@/lib/config";
 
 export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat("it-IT", {
+  return new Intl.NumberFormat(APP_LOCALE, {
     style: "currency",
-    currency: "EUR",
+    currency: APP_CURRENCY,
   }).format(amount);
 }
 
 export function formatAppointmentTime(iso: string, timeZone: string): string {
-  return new Intl.DateTimeFormat("it-IT", {
+  return new Intl.DateTimeFormat(APP_LOCALE, {
     timeZone,
     hour: "2-digit",
     minute: "2-digit",
@@ -31,7 +32,7 @@ export function formatDateKey(
 ): string {
   const parsed = parseISO(`${dateKey}T12:00:00`);
   if (timeZone) {
-    return new Intl.DateTimeFormat("it-IT", {
+    return new Intl.DateTimeFormat(APP_LOCALE, {
       timeZone,
       weekday: "short",
       day: "numeric",
@@ -39,8 +40,4 @@ export function formatDateKey(
     }).format(parsed);
   }
   return format(parsed, pattern, { locale: it });
-}
-
-export function addDaysToKey(dateKey: string, amount: number): string {
-  return format(addDays(parseISO(dateKey), amount), "yyyy-MM-dd");
 }
