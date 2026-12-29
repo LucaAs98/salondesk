@@ -22,6 +22,7 @@ import { AuthAlert } from "@/components/auth/auth-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 import {
   SearchableSelect,
   type SearchableSelectOption,
@@ -229,14 +230,13 @@ export function AppointmentEditorDialog({
 
               <div className="space-y-1.5">
                 <Label htmlFor="appt-notes">Note</Label>
-                <textarea
+                <Textarea
                   id="appt-notes"
                   name="notes"
                   rows={2}
                   maxLength={500}
                   placeholder="Opzionale"
                   disabled={isPending}
-                  className="flex w-full rounded-lg border border-input bg-background px-2.5 py-2 text-sm outline-none placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50"
                 />
               </div>
             </>

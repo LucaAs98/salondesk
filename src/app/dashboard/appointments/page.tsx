@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { AppointmentsWorkspace } from "@/components/appointments/appointments-workspace";
-import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
 import {
@@ -14,10 +13,7 @@ import {
 } from "@/lib/appointments/date";
 import { formatDateKey } from "@/lib/appointments/format";
 import { getAgendaData } from "@/lib/appointments/queries";
-import {
-  isAppointmentStatus,
-  isMembershipRole,
-} from "@/lib/appointments/validation";
+import { isAppointmentStatus } from "@/lib/appointments/validation";
 
 export const metadata: Metadata = {
   title: "Agenda | SalonDesk",
@@ -54,8 +50,6 @@ async function AppointmentsContent({ searchParams }: AppointmentsPageProps) {
     redirect("/login");
   }
 
-  const displayName = context.fullName ?? context.userEmail ?? "Utente";
-  const role = isMembershipRole(context.role) ? context.role : null;
   const view: AgendaView = params.view === "week" ? "week" : "day";
   const date = normalizeDateKey(params.date);
   const staffFilter = params.staff ?? "";
@@ -91,51 +85,42 @@ async function AppointmentsContent({ searchParams }: AppointmentsPageProps) {
   const weekHref = buildHref(date, "week", staffFilter, statusFilter);
 
   return (
-    <DashboardShell
-      salonName={context.salonName}
-      salonTimezone={context.timezone}
-      role={role}
-      userDisplayName={displayName}
-      userEmail={context.userEmail}
-      title="Agenda"
-    >
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-3">
-        <AppointmentsWorkspace
-          appointments={data.appointments}
-          timeOff={data.timeOff}
-          staff={data.staff}
-          customers={data.customers}
-          services={data.services}
-          dateKey={date}
-          startKey={window.startKey}
-          endKey={window.endKey}
-          view={view}
-          timeZone={context.timezone}
-          prevHref={prevHref}
-          nextHref={nextHref}
-          todayHref={todayHref}
-          dayHref={dayHref}
-          weekHref={weekHref}
-          displayRange={displayRange}
-          staffFilter={staffFilter}
-          statusFilter={statusFilter}
-        />
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col gap-3">
+      <AppointmentsWorkspace
+        appointments={data.appointments}
+        timeOff={data.timeOff}
+        staff={data.staff}
+        customers={data.customers}
+        services={data.services}
+        dateKey={date}
+        startKey={window.startKey}
+        endKey={window.endKey}
+        view={view}
+        timeZone={context.timezone}
+        prevHref={prevHref}
+        nextHref={nextHref}
+        todayHref={todayHref}
+        dayHref={dayHref}
+        weekHref={weekHref}
+        displayRange={displayRange}
+        staffFilter={staffFilter}
+        statusFilter={statusFilter}
+      />
 
-        {data.customers.length === 0 || data.services.length === 0 ? (
-          <p className="px-1 text-xs text-muted-foreground">
-            Per creare appuntamenti servono clienti e servizi attivi.
-          </p>
-        ) : null}
-      </div>
-    </DashboardShell>
+      {data.customers.length === 0 || data.services.length === 0 ? (
+        <p className="px-1 text-xs text-muted-foreground">
+          Per creare appuntamenti servono clienti e servizi attivi.
+        </p>
+      ) : null}
+    </div>
   );
 }
 
 function AppointmentsFallback() {
   return (
-    <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 p-4 sm:p-6">
-      <Skeleton className="h-16 w-full rounded-xl" />
-      <Skeleton className="h-[520px] w-full rounded-xl" />
+    <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col gap-3">
+      <Skeleton className="h-16 w-full shrink-0 rounded-xl" />
+      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
     </div>
   );
 }

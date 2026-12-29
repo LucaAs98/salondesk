@@ -117,8 +117,8 @@ export function AppointmentsWorkspace({
   }));
 
   return (
-    <div className="space-y-3">
-      <div className="rounded-xl border bg-card p-3">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="shrink-0 rounded-xl border bg-card p-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center rounded-lg border bg-background">
@@ -218,23 +218,26 @@ export function AppointmentsWorkspace({
             />
 
             {hasFilters ? (
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="xs"
                 onClick={() => router.push(buildHref(dateKey, view, "", ""))}
-                className="text-xs text-muted-foreground underline-offset-2 hover:text-foreground hover:underline"
+                className="h-auto px-0 text-xs text-muted-foreground hover:text-foreground"
               >
                 Reset
-              </button>
+              </Button>
             ) : null}
 
-            <button
+            <Button
               type="button"
+              size="default"
               onClick={openCreate}
-              className="inline-flex h-8 shrink-0 items-center justify-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground hover:bg-primary/80 sm:h-9 sm:text-sm"
+              className="h-8 shrink-0 gap-1.5 px-3 text-xs sm:h-9 sm:text-sm"
             >
               <CalendarPlus className="size-4" />
               Nuovo
-            </button>
+            </Button>
           </div>
         </div>
       </div>

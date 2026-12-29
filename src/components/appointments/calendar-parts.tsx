@@ -23,10 +23,10 @@ import {
 } from "@/lib/appointments/validation";
 
 const STATUS_DOT: Record<AgendaAppointment["status"], string> = {
-  SCHEDULED: "bg-amber-500",
-  CONFIRMED: "bg-emerald-500",
-  COMPLETED: "bg-blue-500",
-  CANCELLED: "bg-zinc-400",
+  SCHEDULED: "bg-warning",
+  CONFIRMED: "bg-success",
+  COMPLETED: "bg-info",
+  CANCELLED: "bg-muted-foreground/60",
   NO_SHOW: "bg-destructive",
 };
 
@@ -185,7 +185,7 @@ export function CalendarTimeOffBlock({
         timeZone
       )}`}
       className={cn(
-        "absolute overflow-hidden rounded-md border border-dashed border-zinc-400 bg-muted/80 text-[10px] font-medium text-muted-foreground",
+        "absolute overflow-hidden rounded-md border border-dashed border-muted-foreground/50 bg-muted/80 text-[10px] font-medium text-muted-foreground",
         compact ? "left-0.5 w-1 rounded-none px-0 py-0" : "right-1 left-1 px-1.5 py-1"
       )}
       style={{
@@ -202,7 +202,7 @@ export function CalendarLegend() {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm bg-sky-300" />
+        <span className="size-2.5 rounded-sm bg-staff-1-border" />
         Occupato
       </span>
       <span className="inline-flex items-center gap-1.5">
@@ -210,19 +210,19 @@ export function CalendarLegend() {
         Libero
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-amber-500" />
+        <span className="size-2.5 rounded-full bg-warning" />
         Programmato
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-emerald-500" />
+        <span className="size-2.5 rounded-full bg-success" />
         Confermato
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-zinc-400" />
+        <span className="size-2.5 rounded-full bg-muted-foreground/60" />
         Annullato / no-show
       </span>
       <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm border border-dashed border-zinc-400 bg-muted" />
+        <span className="size-2.5 rounded-sm border border-dashed border-muted-foreground/50 bg-muted" />
         Assenza / time off
       </span>
     </div>

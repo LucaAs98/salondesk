@@ -77,6 +77,7 @@ export function CustomerQuickCreateDialog({
             <Input
               id="new-customer-first-name"
               name="firstName"
+              placeholder="Mario"
               required
               autoFocus
               disabled={isPending}
@@ -89,6 +90,7 @@ export function CustomerQuickCreateDialog({
             <Input
               id="new-customer-last-name"
               name="lastName"
+              placeholder="Rossi"
               disabled={isPending}
               className={inputClassName}
             />
@@ -100,6 +102,7 @@ export function CustomerQuickCreateDialog({
               id="new-customer-phone"
               name="phone"
               type="tel"
+              placeholder="+39 333 123 4567"
               disabled={isPending}
               className={inputClassName}
             />

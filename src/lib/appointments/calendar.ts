@@ -13,12 +13,12 @@ export const CALENDAR_HOURS = Array.from(
 );
 
 export const STAFF_COLORS = [
-  "border-sky-300 bg-sky-100 text-sky-950 dark:border-sky-500/40 dark:bg-sky-500/15 dark:text-sky-100",
-  "border-violet-300 bg-violet-100 text-violet-950 dark:border-violet-500/40 dark:bg-violet-500/15 dark:text-violet-100",
-  "border-emerald-300 bg-emerald-100 text-emerald-950 dark:border-emerald-500/40 dark:bg-emerald-500/15 dark:text-emerald-100",
-  "border-amber-300 bg-amber-100 text-amber-950 dark:border-amber-500/40 dark:bg-amber-500/15 dark:text-amber-100",
-  "border-rose-300 bg-rose-100 text-rose-950 dark:border-rose-500/40 dark:bg-rose-500/15 dark:text-rose-100",
-  "border-cyan-300 bg-cyan-100 text-cyan-950 dark:border-cyan-500/40 dark:bg-cyan-500/15 dark:text-cyan-100",
+  "border-staff-1-border bg-staff-1 text-staff-1-foreground",
+  "border-staff-2-border bg-staff-2 text-staff-2-foreground",
+  "border-staff-3-border bg-staff-3 text-staff-3-foreground",
+  "border-staff-4-border bg-staff-4 text-staff-4-foreground",
+  "border-staff-5-border bg-staff-5 text-staff-5-foreground",
+  "border-staff-6-border bg-staff-6 text-staff-6-foreground",
 ];
 
 export function getStaffColor(index: number): string {

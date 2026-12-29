@@ -5,7 +5,8 @@ import {
   type AgendaOptions,
 } from "@/lib/appointments/queries";
 import { isActiveAppointmentStatus } from "@/lib/appointments/validation";
-import { CLOSING_HOUR, DEFAULT_TIMEZONE } from "@/lib/config";
+import { CLOSING_HOUR } from "@/lib/config";
+import { getDashboardContext } from "@/lib/dashboard/context";
 import {
   type AppointmentStatus,
   type MembershipRole,
@@ -87,50 +88,18 @@ function isSameLocalDay(
 }
 
 export async function getDashboardData(): Promise<DashboardData | null> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-    error: userError,
-  } = await supabase.auth.getUser();
-
-  if (userError || !user) {
+  const context = await getDashboardContext();
+  if (!context) {
     return null;
   }
 
-  const metadataFullName =
-    typeof user.user_metadata?.full_name === "string" &&
-    user.user_metadata.full_name.trim().length > 0
-      ? user.user_metadata.full_name.trim()
-      : null;
-
-  const { data: membershipData } = await supabase
-    .from("memberships")
-    .select(
-      "id, role, full_name, salon:salons(id, name, slug, phone, email, address, timezone)"
-    )
-    .eq("user_id", user.id)
-    .eq("is_active", true)
-    .order("created_at", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-
-  const membershipFullName =
-    typeof membershipData?.full_name === "string" &&
-    membershipData.full_name.trim().length > 0
-      ? membershipData.full_name.trim()
-      : null;
-  const fullName = metadataFullName ?? membershipFullName;
-
   const userSummary = {
-    id: user.id,
-    email: user.email ?? null,
-    fullName,
+    id: context.userId,
+    email: context.userEmail,
+    fullName: context.fullName,
   };
 
-  const rawSalon = membershipData?.salon;
-  const salonRow = Array.isArray(rawSalon) ? rawSalon[0] : rawSalon;
-
-  if (!membershipData || !salonRow) {
+  if (!context.salon || !context.role) {
     return {
       user: userSummary,
       salon: null,
@@ -141,20 +110,12 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     };
   }
 
-  const salon: DashboardSalon = {
-    id: salonRow.id,
-    name: salonRow.name,
-    slug: salonRow.slug,
-    phone: salonRow.phone,
-    email: salonRow.email,
-    address: salonRow.address,
-    timezone: salonRow.timezone || DEFAULT_TIMEZONE,
-  };
-
-  const role = membershipData.role;
+  const supabase = await createClient();
+  const salon: DashboardSalon = context.salon;
+  const role = context.role;
   const now = new Date();
   const todayKey = getLocalDateKey(now, salon.timezone);
-  const displayName = fullName ?? userSummary.email ?? "Tu";
+  const displayName = context.displayName;
 
   // Finestra query: da 24h fa (copre l'inizio della giornata locale) a +14 giorni.
   const windowStart = new Date(now.getTime() - 24 * 60 * 60 * 1000).toISOString();
@@ -172,7 +133,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
       .order("starts_at", { ascending: true }),
     getAgendaOptions({
       salonId: salon.id,
-      userId: user.id,
+      userId: context.userId,
       displayName,
     }),
   ]);

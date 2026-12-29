@@ -18,6 +18,7 @@ import { logoutAction } from "@/lib/auth/actions";
 import { DEFAULT_TIMEZONE } from "@/lib/config";
 import { type MembershipRole } from "@/lib/domain/types";
 import { LiveClock } from "@/components/dashboard/live-clock";
+import { ThemeToggle } from "@/components/theme-toggle";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -55,7 +56,6 @@ interface DashboardShellProps {
   role: MembershipRole | null;
   userDisplayName: string;
   userEmail: string | null;
-  title?: string;
   children: React.ReactNode;
 }
 
@@ -114,14 +114,18 @@ export function DashboardShell({
   role,
   userDisplayName,
   userEmail,
-  title = "Dashboard",
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const initials = getInitials(userDisplayName);
+  const currentNav =
+    NAV_ITEMS.find((item) => item.href === pathname) ??
+    NAV_ITEMS.find((item) => pathname.startsWith(`${item.href}/`)) ??
+    NAV_ITEMS[0];
+  const title = currentNav.title;
 
   return (
-    <SidebarProvider>
+    <SidebarProvider className="h-svh min-h-0 overflow-hidden">
       <Sidebar collapsible="icon">
         <SidebarHeader className="border-b border-sidebar-border px-3 py-3">
           <div className="flex items-center gap-2.5 overflow-hidden">
@@ -163,7 +167,11 @@ export function DashboardShell({
               <SidebarMenu>
                 {NAV_ITEMS.map((item) => {
                   const Icon = item.icon;
-                  const isActive = pathname === item.href;
+                  const isActive =
+                    item.href === "/dashboard"
+                      ? pathname === item.href
+                      : pathname === item.href ||
+                        pathname.startsWith(`${item.href}/`);
 
                   return (
                     <SidebarMenuItem key={item.title}>
@@ -269,7 +277,7 @@ export function DashboardShell({
         </SidebarFooter>
       </Sidebar>
 
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="h-full min-h-0 min-w-0 overflow-hidden">
         <header className="sticky top-0 z-10 flex h-14 shrink-0 items-center justify-between gap-3 border-b bg-background/95 px-4 backdrop-blur supports-[backdrop-filter]:bg-background/60 sm:px-6">
           <div className="flex min-w-0 flex-1 items-center gap-2.5">
             <SidebarTrigger className="shrink-0" />
@@ -282,10 +290,15 @@ export function DashboardShell({
             ) : null}
           </div>
 
-          <LiveClock timeZone={salonTimezone} />
+          <div className="flex shrink-0 items-center gap-2">
+            <ThemeToggle />
+            <LiveClock timeZone={salonTimezone} />
+          </div>
         </header>
 
-        <div className="min-w-0 flex-1 bg-muted/30 p-4 sm:p-6">{children}</div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-hidden bg-muted/30 p-4 sm:p-6">
+          {children}
+        </div>
       </SidebarInset>
     </SidebarProvider>
   );

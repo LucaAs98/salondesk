@@ -78,18 +78,18 @@ export function AgendaWeekView({
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
+    <div className="flex min-h-0 flex-1 flex-col gap-3">
+      <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium capitalize text-muted-foreground">
           {caption}
         </p>
         <CalendarLegend />
       </div>
 
-      <Card className="min-w-0 overflow-hidden">
-        <CardContent className="overflow-x-auto p-0">
+      <Card className="min-h-0 min-w-0 flex-1 overflow-hidden py-0">
+        <CardContent className="min-h-0 flex-1 overflow-auto p-0">
           <div className="min-w-full">
-            <div className="grid border-b bg-muted/30" style={gridStyle}>
+            <div className="sticky top-0 z-10 grid border-b bg-muted" style={gridStyle}>
               <div className="border-r px-2 py-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Ora
               </div>

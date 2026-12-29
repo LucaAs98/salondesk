@@ -7,22 +7,19 @@ const STATUS_CONFIG: Record<
 > = {
   SCHEDULED: {
     label: "Programmato",
-    className:
-      "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400",
+    className: "border-warning/30 bg-warning/10 text-warning",
   },
   CONFIRMED: {
     label: "Confermato",
-    className:
-      "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400",
+    className: "border-success/30 bg-success/10 text-success",
   },
   COMPLETED: {
     label: "Completato",
-    className: "border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400",
+    className: "border-info/30 bg-info/10 text-info",
   },
   CANCELLED: {
     label: "Annullato",
-    className:
-      "border-zinc-500/30 bg-zinc-500/10 text-zinc-600 dark:text-zinc-400",
+    className: "border-border bg-muted text-muted-foreground",
   },
   NO_SHOW: {
     label: "Assente",
