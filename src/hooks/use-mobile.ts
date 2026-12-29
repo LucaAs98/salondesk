@@ -1,13 +1,13 @@
-import * as React from 'react';
+import * as React from "react";
 
-const MOBILE_QUERY = '(max-width: 767px)';
+const MOBILE_QUERY = "(max-width: 767px)";
 
 function subscribe(callback: () => void) {
   const mediaQuery = window.matchMedia(MOBILE_QUERY);
 
-  mediaQuery.addEventListener('change', callback);
+  mediaQuery.addEventListener("change", callback);
 
-  return () => mediaQuery.removeEventListener('change', callback);
+  return () => mediaQuery.removeEventListener("change", callback);
 }
 
 function getSnapshot() {

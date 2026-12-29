@@ -17,19 +17,11 @@ export function formatAppointmentTime(iso: string, timeZone: string): string {
   }).format(new Date(iso));
 }
 
-export function formatAppointmentRange(
-  startsAt: string,
-  endsAt: string,
-  timeZone: string
-): string {
+export function formatAppointmentRange(startsAt: string, endsAt: string, timeZone: string): string {
   return `${formatAppointmentTime(startsAt, timeZone)} – ${formatAppointmentTime(endsAt, timeZone)}`;
 }
 
-export function formatDateKey(
-  dateKey: string,
-  pattern = "EEE d MMM",
-  timeZone?: string
-): string {
+export function formatDateKey(dateKey: string, pattern = "EEE d MMM", timeZone?: string): string {
   const parsed = parseISO(`${dateKey}T12:00:00`);
   if (timeZone) {
     return new Intl.DateTimeFormat(APP_LOCALE, {

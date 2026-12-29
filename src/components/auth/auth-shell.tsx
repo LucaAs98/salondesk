@@ -45,8 +45,8 @@ export function AuthShell({ children }: AuthShellProps) {
               Il controllo completo per barbieri e parrucchieri moderni.
             </h1>
             <p className="text-sm leading-relaxed text-sidebar-foreground/70">
-              Organizza la giornata in poltrona, riduci i no-show e offri
-              un&apos;esperienza impeccabile ai tuoi clienti.
+              Organizza la giornata in poltrona, riduci i no-show e offri un&apos;esperienza
+              impeccabile ai tuoi clienti.
             </p>
           </div>
 
@@ -59,9 +59,7 @@ export function AuthShell({ children }: AuthShellProps) {
                     <Icon className="size-4" />
                   </div>
                   <div className="space-y-0.5">
-                    <p className="text-sm font-medium text-sidebar-foreground/90">
-                      {item.title}
-                    </p>
+                    <p className="text-sm font-medium text-sidebar-foreground/90">{item.title}</p>
                     <p className="text-xs leading-relaxed text-sidebar-foreground/70">
                       {item.description}
                     </p>

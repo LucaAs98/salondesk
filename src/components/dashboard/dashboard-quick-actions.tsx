@@ -37,11 +37,7 @@ export function DashboardQuickActions({
         <CalendarPlus />
         Aggiungi nuovo appuntamento
       </Button>
-      <Button
-        size="sm"
-        variant="outline"
-        onClick={() => setCustomerOpen(true)}
-      >
+      <Button size="sm" variant="outline" onClick={() => setCustomerOpen(true)}>
         <UserPlus />
         Nuovo cliente
       </Button>

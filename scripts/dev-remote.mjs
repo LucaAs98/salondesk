@@ -6,7 +6,9 @@ const envFile = resolve(process.cwd(), ".env.remote");
 
 if (!existsSync(envFile)) {
   console.error("[col] File .env.remote non trovato.");
-  console.error("Crea .env.remote con NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY del progetto remoto.");
+  console.error(
+    "Crea .env.remote con NEXT_PUBLIC_SUPABASE_URL e NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY del progetto remoto.",
+  );
   process.exit(1);
 }
 

@@ -17,8 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "SalonDesk — Gestionale per Barbieri e Parrucchieri",
-  description:
-    "Piattaforma SaaS per la gestione professionale di barbieri, parrucchieri e saloni.",
+  description: "Piattaforma SaaS per la gestione professionale di barbieri, parrucchieri e saloni.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

@@ -29,12 +29,7 @@ interface AppointmentsPageProps {
   }>;
 }
 
-function buildHref(
-  date: string,
-  view: AgendaView,
-  staff?: string,
-  status?: string
-): string {
+function buildHref(date: string, view: AgendaView, staff?: string, status?: string): string {
   const params = new URLSearchParams({ date, view });
   if (staff) params.set("staff", staff);
   if (status) params.set("status", status);
@@ -64,7 +59,7 @@ async function AppointmentsContent({ searchParams }: AppointmentsPageProps) {
     view === "week"
       ? `${formatDateKey(window.startKey, "d MMM")} – ${formatDateKey(
           addDaysToKey(window.startKey, 6),
-          "d MMM yyyy"
+          "d MMM yyyy",
         )}`
       : formatDateKey(date, "EEEE d MMMM yyyy");
 
@@ -72,13 +67,13 @@ async function AppointmentsContent({ searchParams }: AppointmentsPageProps) {
     addDaysToKey(date, view === "week" ? -7 : -1),
     view,
     staffFilter,
-    statusFilter
+    statusFilter,
   );
   const nextHref = buildHref(
     addDaysToKey(date, view === "week" ? 7 : 1),
     view,
     staffFilter,
-    statusFilter
+    statusFilter,
   );
   const todayHref = buildHref(data.todayKey, view, staffFilter, statusFilter);
   const dayHref = buildHref(date, "day", staffFilter, statusFilter);
@@ -125,9 +120,7 @@ function AppointmentsFallback() {
   );
 }
 
-export default function AppointmentsPage({
-  searchParams,
-}: AppointmentsPageProps) {
+export default function AppointmentsPage({ searchParams }: AppointmentsPageProps) {
   return (
     <Suspense fallback={<AppointmentsFallback />}>
       <AppointmentsContent searchParams={searchParams} />

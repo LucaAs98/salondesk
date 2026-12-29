@@ -40,10 +40,7 @@ export function validateEmail(email: string): string | undefined {
   return undefined;
 }
 
-export function validateLoginInput(input: {
-  email: string;
-  password: string;
-}): AuthFieldErrors {
+export function validateLoginInput(input: { email: string; password: string }): AuthFieldErrors {
   const errors: AuthFieldErrors = {};
 
   const emailError = validateEmail(input.email);
@@ -90,9 +87,7 @@ export function validateRegisterInput(input: {
   return errors;
 }
 
-export function validateForgotPasswordInput(input: {
-  email: string;
-}): AuthFieldErrors {
+export function validateForgotPasswordInput(input: { email: string }): AuthFieldErrors {
   const errors: AuthFieldErrors = {};
 
   const emailError = validateEmail(input.email);

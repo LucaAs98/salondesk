@@ -8,13 +8,23 @@ export const APPOINTMENT_STATUSES = [
   "NO_SHOW",
 ] as const satisfies readonly AppointmentStatus[];
 
-export const MEMBERSHIP_ROLES = ["OWNER", "ADMIN", "STAFF"] as const satisfies readonly MembershipRole[];
+export const MEMBERSHIP_ROLES = [
+  "OWNER",
+  "ADMIN",
+  "STAFF",
+] as const satisfies readonly MembershipRole[];
 
 /** Stati che non rappresentano un appuntamento attivo (non contano nei conflitti né nelle statistiche). */
-export const INACTIVE_APPOINTMENT_STATUSES = ["CANCELLED", "NO_SHOW"] as const satisfies readonly AppointmentStatus[];
+export const INACTIVE_APPOINTMENT_STATUSES = [
+  "CANCELLED",
+  "NO_SHOW",
+] as const satisfies readonly AppointmentStatus[];
 
 /** Stati selezionabili al momento della creazione. */
-export const CREATABLE_APPOINTMENT_STATUSES = ["SCHEDULED", "CONFIRMED"] as const satisfies readonly AppointmentStatus[];
+export const CREATABLE_APPOINTMENT_STATUSES = [
+  "SCHEDULED",
+  "CONFIRMED",
+] as const satisfies readonly AppointmentStatus[];
 
 const appointmentStatusSet: ReadonlySet<string> = new Set(APPOINTMENT_STATUSES);
 const membershipRoleSet: ReadonlySet<string> = new Set(MEMBERSHIP_ROLES);
@@ -56,9 +66,7 @@ export function getStringValue(value: FormDataEntryValue | null): string {
 
 export function normalizeUuid(value: FormDataEntryValue | null): string {
   const text = getStringValue(value);
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
-    text
-  )
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(text)
     ? text
     : "";
 }
@@ -76,7 +84,7 @@ export function isActiveAppointmentStatus(status: AppointmentStatus): boolean {
 }
 
 export function isCreatableAppointmentStatus(
-  value: unknown
+  value: unknown,
 ): value is (typeof CREATABLE_APPOINTMENT_STATUSES)[number] {
   return typeof value === "string" && creatableStatusSet.has(value);
 }
@@ -84,4 +92,3 @@ export function isCreatableAppointmentStatus(
 export function hasAgendaErrors(errors: AgendaActionFieldErrors): boolean {
   return Object.values(errors).some(Boolean);
 }
-

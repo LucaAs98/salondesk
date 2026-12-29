@@ -6,11 +6,7 @@
   CalendarTimeOffBlock,
 } from "@/components/appointments/calendar-parts";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  CALENDAR_HEIGHT,
-  getTimePosition,
-  layoutAppointments,
-} from "@/lib/appointments/calendar";
+import { CALENDAR_HEIGHT, getTimePosition, layoutAppointments } from "@/lib/appointments/calendar";
 import { addDaysToKey, getLocalDateKey } from "@/lib/appointments/date";
 import { formatDateKey } from "@/lib/appointments/format";
 import {
@@ -66,10 +62,7 @@ export function AgendaWeekView({
   }
 
   const staffInfo = new Map(
-    staff.map((member, index) => [
-      member.id,
-      { label: member.label, colorIndex: index },
-    ])
+    staff.map((member, index) => [member.id, { label: member.label, colorIndex: index }]),
   );
 
   const gridStyle = {
@@ -80,9 +73,7 @@ export function AgendaWeekView({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium capitalize text-muted-foreground">
-          {caption}
-        </p>
+        <p className="text-sm font-medium capitalize text-muted-foreground">{caption}</p>
         <CalendarLegend />
       </div>
 
@@ -96,10 +87,7 @@ export function AgendaWeekView({
               {days.map((dayKey) => {
                 const count = byDay.get(dayKey)?.length ?? 0;
                 return (
-                  <div
-                    key={dayKey}
-                    className="border-r px-2 py-2 last:border-r-0"
-                  >
+                  <div key={dayKey} className="border-r px-2 py-2 last:border-r-0">
                     <p className="truncate text-xs font-semibold capitalize">
                       {formatDateKey(dayKey, "EEE d MMM", timeZone)}
                     </p>
@@ -114,10 +102,7 @@ export function AgendaWeekView({
             <div className="grid" style={gridStyle}>
               <CalendarTimeGutter />
               {days.map((dayKey) => {
-                const laidOut = layoutAppointments(
-                  byDay.get(dayKey) ?? [],
-                  timeZone
-                );
+                const laidOut = layoutAppointments(byDay.get(dayKey) ?? [], timeZone);
 
                 return (
                   <div
@@ -127,11 +112,7 @@ export function AgendaWeekView({
                   >
                     <CalendarHourLines />
                     {(timeOffByDay.get(dayKey) ?? []).map((entry) => {
-                      const position = getTimePosition(
-                        entry.startsAt,
-                        entry.endsAt,
-                        timeZone
-                      );
+                      const position = getTimePosition(entry.startsAt, entry.endsAt, timeZone);
                       if (!position) {
                         return null;
                       }

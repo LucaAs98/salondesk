@@ -1,0 +1,15 @@
+# Dependencies e build
+node_modules
+.next
+out
+build
+coverage
+
+# File generati / lockfile
+package-lock.json
+next-env.d.ts
+tsconfig.tsbuildinfo
+
+# Ambiente e Supabase locale
+.env*
+supabase/.temp

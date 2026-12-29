@@ -25,16 +25,11 @@ export function LiveClock({ timeZone = DEFAULT_TIMEZONE }: LiveClockProps) {
   const currentSecond = React.useSyncExternalStore(
     subscribeToSecond,
     getClientSecond,
-    getServerSecond
+    getServerSecond,
   );
 
   if (currentSecond === null) {
-    return (
-      <div
-        aria-hidden="true"
-        className="h-8 w-36 animate-pulse rounded-lg bg-muted/60"
-      />
-    );
+    return <div aria-hidden="true" className="h-8 w-36 animate-pulse rounded-lg bg-muted/60" />;
   }
 
   const now = new Date(currentSecond * 1000);
@@ -59,9 +54,7 @@ export function LiveClock({ timeZone = DEFAULT_TIMEZONE }: LiveClockProps) {
         {dateLabel}
       </span>
       <span className="hidden text-border sm:inline">·</span>
-      <span className="font-semibold tabular-nums text-foreground">
-        {timeLabel}
-      </span>
+      <span className="font-semibold tabular-nums text-foreground">{timeLabel}</span>
     </div>
   );
 }

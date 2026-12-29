@@ -25,7 +25,8 @@ interface CustomerQuickCreateDialogProps {
   onCreated?: () => void;
 }
 
-const inputClassName = "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const inputClassName =
+  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
 
 export function CustomerQuickCreateDialog({
   open,
@@ -64,9 +65,7 @@ export function CustomerQuickCreateDialog({
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
           <SheetTitle>Nuovo cliente</SheetTitle>
-          <SheetDescription>
-            Aggiungi una persona all&apos;anagrafica del salone.
-          </SheetDescription>
+          <SheetDescription>Aggiungi una persona all&apos;anagrafica del salone.</SheetDescription>
         </SheetHeader>
 
         <form onSubmit={handleSubmit} className="flex flex-col gap-4 px-4">
@@ -109,9 +108,7 @@ export function CustomerQuickCreateDialog({
           </div>
 
           <SheetFooter>
-            <SheetClose render={<Button variant="outline" type="button" />}>
-              Chiudi
-            </SheetClose>
+            <SheetClose render={<Button variant="outline" type="button" />}>Chiudi</SheetClose>
             <Button type="submit" disabled={isPending}>
               {isPending ? <Loader2 className="animate-spin" /> : null}
               Salva

@@ -1,9 +1,6 @@
 ﻿import { createClient } from "@/lib/supabase/server";
 import { getLocalDateKey } from "@/lib/appointments/date";
-import {
-  type AppointmentStatus,
-  type MembershipRole,
-} from "@/lib/domain/types";
+import { type AppointmentStatus, type MembershipRole } from "@/lib/domain/types";
 import { type SalonContext } from "@/lib/appointments/context";
 import { isAppointmentStatus } from "@/lib/appointments/validation";
 
@@ -121,26 +118,22 @@ export async function getAgendaOptions({
       label:
         row.user_id === userId
           ? `${displayName} (tu)`
-          : fullName ?? `Collaboratore ${row.id.slice(0, 8)}`,
+          : (fullName ?? `Collaboratore ${row.id.slice(0, 8)}`),
     };
   });
 
-  const customers: AgendaCustomerOption[] = (customersRes.data ?? []).map(
-    (row) => ({
-      id: row.id,
-      label: buildCustomerName(row),
-      phone: row.phone,
-    })
-  );
+  const customers: AgendaCustomerOption[] = (customersRes.data ?? []).map((row) => ({
+    id: row.id,
+    label: buildCustomerName(row),
+    phone: row.phone,
+  }));
 
-  const services: AgendaServiceOption[] = (servicesRes.data ?? []).map(
-    (row) => ({
-      id: row.id,
-      name: row.name,
-      price: Number(row.price),
-      durationMinutes: row.duration_minutes,
-    })
-  );
+  const services: AgendaServiceOption[] = (servicesRes.data ?? []).map((row) => ({
+    id: row.id,
+    name: row.name,
+    price: Number(row.price),
+    durationMinutes: row.duration_minutes,
+  }));
 
   return { staff, customers, services };
 }
@@ -152,23 +145,23 @@ function asArray<T>(value: T | T[] | null | undefined): T[] {
   return value ? [value] : [];
 }
 
-export function buildCustomerName(customer: {
-  first_name?: string | null;
-  last_name?: string | null;
-} | null): string {
+export function buildCustomerName(
+  customer: {
+    first_name?: string | null;
+    last_name?: string | null;
+  } | null,
+): string {
   if (!customer) {
     return "Cliente";
   }
-  const name = [customer.first_name, customer.last_name]
-    .filter(Boolean)
-    .join(" ");
+  const name = [customer.first_name, customer.last_name].filter(Boolean).join(" ");
   return name || "Cliente";
 }
 
 export async function getAgendaData(
   context: SalonContext,
   window: { startIso: string; endIso: string },
-  filters: AgendaFilters = {}
+  filters: AgendaFilters = {},
 ): Promise<AgendaData> {
   const supabase = await createClient();
 
@@ -178,7 +171,7 @@ export async function getAgendaData(
     supabase
       .from("appointments")
       .select(
-        "id, starts_at, ends_at, status, notes, staff_id, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)"
+        "id, starts_at, ends_at, status, notes, staff_id, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)",
       )
       .eq("salon_id", context.salonId)
       .gte("starts_at", window.startIso)
@@ -203,14 +196,14 @@ export async function getAgendaData(
 
   let appointments: AgendaAppointment[] = rawAppointments.map((row) => {
     const customer = asArray(row.customer)[0] ?? null;
-    const services: AgendaAppointmentService[] = (
-      row.appointment_services ?? []
-    ).map((service) => ({
-      serviceName: service.service_name,
-      unitPrice: Number(service.unit_price),
-      durationMinutes: service.duration_minutes,
-      quantity: service.quantity,
-    }));
+    const services: AgendaAppointmentService[] = (row.appointment_services ?? []).map(
+      (service) => ({
+        serviceName: service.service_name,
+        unitPrice: Number(service.unit_price),
+        durationMinutes: service.duration_minutes,
+        quantity: service.quantity,
+      }),
+    );
 
     return {
       id: row.id,
@@ -222,26 +215,19 @@ export async function getAgendaData(
       customerPhone: customer?.phone ?? null,
       staffId: row.staff_id ?? null,
       services,
-      totalAmount: services.reduce(
-        (sum, service) => sum + service.unitPrice * service.quantity,
-        0
-      ),
+      totalAmount: services.reduce((sum, service) => sum + service.unitPrice * service.quantity, 0),
       totalDurationMinutes: services.reduce(
         (sum, service) => sum + service.durationMinutes * service.quantity,
-        0
+        0,
       ),
     };
   });
 
   if (filters.staffId) {
-    appointments = appointments.filter(
-      (appointment) => appointment.staffId === filters.staffId
-    );
+    appointments = appointments.filter((appointment) => appointment.staffId === filters.staffId);
   }
   if (filters.status && isAppointmentStatus(filters.status)) {
-    appointments = appointments.filter(
-      (appointment) => appointment.status === filters.status
-    );
+    appointments = appointments.filter((appointment) => appointment.status === filters.status);
   }
 
   const timeOff: AgendaTimeOff[] = (timeOffRes.data ?? []).map((row) => ({
@@ -259,5 +245,3 @@ export async function getAgendaData(
     todayKey,
   };
 }
-
-

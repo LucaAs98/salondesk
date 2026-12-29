@@ -10,11 +10,7 @@ export interface DateWindow {
   endKey: string;
 }
 
-function makeTzDate(
-  dateKey: string,
-  timeZone: string,
-  timeValue = "00:00:00"
-): TZDate {
+function makeTzDate(dateKey: string, timeZone: string, timeValue = "00:00:00"): TZDate {
   const [hours, minutes, seconds] = timeValue.split(":").map(Number);
   return new TZDate(
     Number(dateKey.slice(0, 4)),
@@ -23,7 +19,7 @@ function makeTzDate(
     hours || 0,
     minutes || 0,
     seconds || 0,
-    timeZone
+    timeZone,
   );
 }
 
@@ -53,11 +49,7 @@ function startOfWeekLocal(date: TZDate): TZDate {
   return start;
 }
 
-export function getDateWindow(
-  dateKey: string,
-  view: AgendaView,
-  timeZone: string
-): DateWindow {
+export function getDateWindow(dateKey: string, view: AgendaView, timeZone: string): DateWindow {
   const base = makeTzDate(dateKey, timeZone);
   const start = view === "week" ? startOfWeekLocal(base) : startOfDay(base);
   const end = view === "week" ? addDays(start, 7) : endOfDay(base);
@@ -96,7 +88,7 @@ export function getLocalTimeValue(date: Date, timeZone: string): string {
 export function combineLocalDateTime(
   dateKey: string,
   timeValue: string,
-  timeZone: string
+  timeZone: string,
 ): Date | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateKey)) {
     return null;

@@ -3,11 +3,7 @@
 import { addMinutes, differenceInMinutes } from "date-fns";
 import { revalidatePath } from "next/cache";
 import { getSalonContext } from "@/lib/appointments/context";
-import {
-  combineLocalDateTime,
-  isValidDateKey,
-  normalizeDateKey,
-} from "@/lib/appointments/date";
+import { combineLocalDateTime, isValidDateKey, normalizeDateKey } from "@/lib/appointments/date";
 import {
   type AgendaActionFieldErrors,
   type AgendaActionState,
@@ -25,7 +21,7 @@ function overlapError(): string {
 
 export async function createAppointmentAction(
   _prevState: AgendaActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AgendaActionState> {
   const context = await getSalonContext();
   if (!context) {
@@ -49,8 +45,8 @@ export async function createAppointmentAction(
       formData
         .getAll("serviceIds")
         .map((value) => (typeof value === "string" ? value.trim() : ""))
-        .filter(Boolean)
-    )
+        .filter(Boolean),
+    ),
   );
 
   if (!customerId) {
@@ -139,7 +135,7 @@ export async function createAppointmentAction(
   const selectedServices = servicesRes.data ?? [];
   const totalDurationMinutes = selectedServices.reduce(
     (sum, service) => sum + service.duration_minutes,
-    0
+    0,
   );
   const endsAt = addMinutes(startsAt, totalDurationMinutes);
   const startsIso = startsAt.toISOString();
@@ -162,8 +158,8 @@ export async function createAppointmentAction(
       .gt("ends_at", startsIso),
   ]);
 
-  const hasAppointmentConflict = (appointmentsRes.data ?? []).some(
-    (appointment) => isActiveAppointmentStatus(appointment.status)
+  const hasAppointmentConflict = (appointmentsRes.data ?? []).some((appointment) =>
+    isActiveAppointmentStatus(appointment.status),
   );
 
   if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {
@@ -200,19 +196,17 @@ export async function createAppointmentAction(
     };
   }
 
-  const { error: servicesInsertError } = await supabase
-    .from("appointment_services")
-    .insert(
-      selectedServices.map((service) => ({
-        salon_id: context.salonId,
-        appointment_id: appointment.id,
-        service_id: service.id,
-        service_name: service.name,
-        unit_price: service.price,
-        duration_minutes: service.duration_minutes,
-        quantity: 1,
-      }))
-    );
+  const { error: servicesInsertError } = await supabase.from("appointment_services").insert(
+    selectedServices.map((service) => ({
+      salon_id: context.salonId,
+      appointment_id: appointment.id,
+      service_id: service.id,
+      service_name: service.name,
+      unit_price: service.price,
+      duration_minutes: service.duration_minutes,
+      quantity: 1,
+    })),
+  );
 
   if (servicesInsertError) {
     await supabase
@@ -240,7 +234,7 @@ export async function createAppointmentAction(
 }
 export async function rescheduleAppointmentAction(
   _prevState: AgendaActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AgendaActionState> {
   const context = await getSalonContext();
   if (!context) {
@@ -323,8 +317,8 @@ export async function rescheduleAppointmentAction(
     15,
     differenceInMinutes(
       new Date(appointmentRes.data.ends_at),
-      new Date(appointmentRes.data.starts_at)
-    )
+      new Date(appointmentRes.data.starts_at),
+    ),
   );
   const endsAt = addMinutes(startsAt, durationMinutes);
   const startsIso = startsAt.toISOString();
@@ -348,8 +342,8 @@ export async function rescheduleAppointmentAction(
       .gt("ends_at", startsIso),
   ]);
 
-  const hasAppointmentConflict = (appointmentsRes.data ?? []).some(
-    (appointment) => isActiveAppointmentStatus(appointment.status)
+  const hasAppointmentConflict = (appointmentsRes.data ?? []).some((appointment) =>
+    isActiveAppointmentStatus(appointment.status),
   );
 
   if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {

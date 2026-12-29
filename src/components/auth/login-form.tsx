@@ -24,10 +24,7 @@ interface LoginFormProps {
 }
 
 export function LoginForm({ callbackError = false }: LoginFormProps) {
-  const [state, formAction, isPending] = useActionState(
-    loginAction,
-    INITIAL_AUTH_STATE
-  );
+  const [state, formAction, isPending] = useActionState(loginAction, INITIAL_AUTH_STATE);
 
   const bannerMessage =
     state.status !== "idle" && state.message
@@ -43,21 +40,14 @@ export function LoginForm({ callbackError = false }: LoginFormProps) {
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          Accedi a SalonDesk
-        </CardTitle>
-        <CardDescription>
-          Inserisci le tue credenziali per accedere al tuo salone.
-        </CardDescription>
+        <CardTitle className="text-xl font-bold tracking-tight">Accedi a SalonDesk</CardTitle>
+        <CardDescription>Inserisci le tue credenziali per accedere al tuo salone.</CardDescription>
       </CardHeader>
 
       <form action={formAction} noValidate>
         <CardContent className="space-y-4">
           {bannerMessage ? (
-            <AuthAlert
-              status={bannerMessage.status}
-              message={bannerMessage.message}
-            />
+            <AuthAlert status={bannerMessage.status} message={bannerMessage.message} />
           ) : null}
 
           <div className="space-y-2">
@@ -74,9 +64,7 @@ export function LoginForm({ callbackError = false }: LoginFormProps) {
               className="h-10"
             />
             {state.fieldErrors?.email ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.email}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.email}</p>
             ) : null}
           </div>
 
@@ -101,18 +89,11 @@ export function LoginForm({ callbackError = false }: LoginFormProps) {
               className="h-10"
             />
             {state.fieldErrors?.password ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.password}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.password}</p>
             ) : null}
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="h-10 w-full"
-            disabled={isPending}
-          >
+          <Button type="submit" size="lg" className="h-10 w-full" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="animate-spin" />

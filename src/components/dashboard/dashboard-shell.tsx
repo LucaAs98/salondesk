@@ -170,8 +170,7 @@ export function DashboardShell({
                   const isActive =
                     item.href === "/dashboard"
                       ? pathname === item.href
-                      : pathname === item.href ||
-                        pathname.startsWith(`${item.href}/`);
+                      : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
                   return (
                     <SidebarMenuItem key={item.title}>
@@ -230,20 +229,13 @@ export function DashboardShell({
                       {userDisplayName}
                     </p>
                     {userEmail ? (
-                      <p className="truncate text-xs text-sidebar-foreground/65">
-                        {userEmail}
-                      </p>
+                      <p className="truncate text-xs text-sidebar-foreground/65">{userEmail}</p>
                     ) : null}
                   </div>
                   <ChevronsUpDown className="ml-auto size-4 shrink-0 text-sidebar-foreground/65 group-data-[collapsible=icon]:hidden" />
                 </DropdownMenuTrigger>
 
-                <DropdownMenuContent
-                  side="top"
-                  align="end"
-                  sideOffset={8}
-                  className="min-w-56"
-                >
+                <DropdownMenuContent side="top" align="end" sideOffset={8} className="min-w-56">
                   <DropdownMenuGroup>
                     <DropdownMenuLabel className="font-normal">
                       <div className="flex flex-col space-y-0.5">
@@ -251,9 +243,7 @@ export function DashboardShell({
                           {userDisplayName}
                         </p>
                         {userEmail ? (
-                          <p className="truncate text-xs text-muted-foreground">
-                            {userEmail}
-                          </p>
+                          <p className="truncate text-xs text-muted-foreground">{userEmail}</p>
                         ) : null}
                       </div>
                     </DropdownMenuLabel>
@@ -262,9 +252,7 @@ export function DashboardShell({
                   <form action={logoutAction}>
                     <DropdownMenuItem
                       variant="destructive"
-                      render={
-                        <button type="submit" className="w-full cursor-pointer" />
-                      }
+                      render={<button type="submit" className="w-full cursor-pointer" />}
                     >
                       <LogOut className="size-4" />
                       <span>Esci</span>
@@ -303,4 +291,3 @@ export function DashboardShell({
     </SidebarProvider>
   );
 }
-

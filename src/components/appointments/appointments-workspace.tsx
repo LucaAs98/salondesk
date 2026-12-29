@@ -5,7 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { format, parseISO } from "date-fns";
 import { it } from "date-fns/locale/it";
-import { CalendarDays, CalendarPlus, ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import {
+  CalendarDays,
+  CalendarPlus,
+  ChevronLeft,
+  ChevronRight,
+  SlidersHorizontal,
+} from "lucide-react";
 import { AgendaDayView } from "@/components/appointments/agenda-day-view";
 import { AgendaWeekView } from "@/components/appointments/agenda-week-view";
 import { AppointmentEditorDialog } from "@/components/appointments/appointment-editor-dialog";
@@ -21,10 +27,7 @@ import { APPOINTMENT_STATUSES, STATUS_LABELS } from "@/lib/appointments/validati
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
-import {
-  SearchableSelect,
-  type SearchableSelectOption,
-} from "@/components/ui/searchable-select";
+import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/searchable-select";
 
 interface AppointmentsWorkspaceProps {
   appointments: AgendaAppointment[];
@@ -47,9 +50,10 @@ interface AppointmentsWorkspaceProps {
   statusFilter: string;
 }
 
-const statusFilterOptions: SearchableSelectOption[] = APPOINTMENT_STATUSES.map(
-  (status) => ({ value: status, label: STATUS_LABELS[status] })
-);
+const statusFilterOptions: SearchableSelectOption[] = APPOINTMENT_STATUSES.map((status) => ({
+  value: status,
+  label: STATUS_LABELS[status],
+}));
 
 function buildHref(date: string, view: AgendaView, staff: string, status: string): string {
   const params = new URLSearchParams({ date, view });
@@ -97,9 +101,7 @@ export function AppointmentsWorkspace({
   }
 
   function onFilterChange(next: { staff?: string; status?: string }) {
-    router.push(
-      buildHref(dateKey, view, next.staff ?? staffFilter, next.status ?? statusFilter)
-    );
+    router.push(buildHref(dateKey, view, next.staff ?? staffFilter, next.status ?? statusFilter));
   }
 
   function onDatePick(date: Date | undefined) {
@@ -193,7 +195,9 @@ export function AppointmentsWorkspace({
               <SlidersHorizontal className="size-3.5" />
             </span>
 
-            <label className="sr-only" htmlFor="ws-staff">Operatore</label>
+            <label className="sr-only" htmlFor="ws-staff">
+              Operatore
+            </label>
             <SearchableSelect
               id="ws-staff"
               size="sm"
@@ -205,7 +209,9 @@ export function AppointmentsWorkspace({
               className="w-40"
             />
 
-            <label className="sr-only" htmlFor="ws-status">Stato</label>
+            <label className="sr-only" htmlFor="ws-status">
+              Stato
+            </label>
             <SearchableSelect
               id="ws-status"
               size="sm"
@@ -280,6 +286,3 @@ export function AppointmentsWorkspace({
     </div>
   );
 }
-
-
-

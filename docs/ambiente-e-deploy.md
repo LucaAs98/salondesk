@@ -3,15 +3,16 @@
 Il progetto usa **un solo set di variabili** (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`).
 Quale DB usa l'app dipende SOLO da questi valori.
 
-| Ambiente | File/luogo | Punta a | Uso |
-|---|---|---|---|
-| Sviluppo locale | `.env.local` | Supabase **locale** (`http://127.0.0.1:54321`) | `npm run dev` (sicuro, non tocca dati reali) |
-| Produzione (Vercel) | Environment Variables su Vercel | Supabase **hosted/prod** (`https://ypzadwdtenvpojbrytnv.supabase.co`) | deploy Vercel |
-| Riferimento remoto | `.env.remote` (locale, NON committato) | Supabase **hosted/prod** | solo copia/incolla valori su Vercel |
+| Ambiente            | File/luogo                             | Punta a                                                               | Uso                                          |
+| ------------------- | -------------------------------------- | --------------------------------------------------------------------- | -------------------------------------------- |
+| Sviluppo locale     | `.env.local`                           | Supabase **locale** (`http://127.0.0.1:54321`)                        | `npm run dev` (sicuro, non tocca dati reali) |
+| Produzione (Vercel) | Environment Variables su Vercel        | Supabase **hosted/prod** (`https://ypzadwdtenvpojbrytnv.supabase.co`) | deploy Vercel                                |
+| Riferimento remoto  | `.env.remote` (locale, NON committato) | Supabase **hosted/prod**                                              | solo copia/incolla valori su Vercel          |
 
 > Nota: `.env.remote` contiene le chiavi del progetto remoto ed è ignorato da git. `.env.local` è ignorato da git.
 
 ### Sviluppo locale (consigliato)
+
 Prerequisito: Docker Desktop avviato.
 
 ```bash
@@ -24,6 +25,7 @@ La configurazione locale è in `supabase/config.jsonc`. Le migration sono in `su
 (`20261216224917_initial_schema.sql` e `20261229120000_membership_full_name.sql`).
 
 ### Dati demo (locale e remoto)
+
 `supabase/seed.sql` crea il salone demo **Atelier Brera Barber & Hair** con 30 clienti, 9 servizi,
 3 operatori con nomi realistici, orari settimanali, assenze e un calendario fitto (~350
 appuntamenti tra -14 e +21 giorni, generati solo nei giorni/orari di apertura e senza
@@ -42,6 +44,7 @@ a mano su quel salone vengono sostituiti.
   membership.
 
 ### Produzione / Vercel
+
 1. Su Vercel > Project > Settings > Environment Variables imposta:
    - `NEXT_PUBLIC_SUPABASE_URL` = `https://ypzadwdtenvpojbrytnv.supabase.co`
    - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` = (la publishable/anon key del progetto, vedi `.env.remote`)
@@ -51,14 +54,17 @@ a mano su quel salone vengono sostituiti.
    - Redirect URLs = `https://<tuo-dominio-vercel>/**` (serve per il callback auth)
 
 ### Schema/migrazioni
+
 - Schema versionato in `supabase/migrations/` (fonte di verità).
 - Per verificare l'allineamento locale/remoto: `npx supabase migration list --remote`.
 - Per applicare nuove migration al remote: `npx supabase db push --remote --yes` (da fare con attenzione).
 
 ### Nota importante
+
 Prima di questo fix `.env.local` puntava al DB remoto: lo sviluppo locale scriveva sui dati "prod".
 Ora `.env.local` punta al DB locale. Se vuoi lavorare contro il remoto, copia i valori da `.env.remote`
 in `.env.local` (sconsigliato).
+
 ## Comandi di sviluppo
 
 - `npm run dev` — sviluppo **locale** (usa `.env.local`, che punta al Supabase locale `http://127.0.0.1:54321`).
@@ -69,6 +75,7 @@ in `.env.local` (sconsigliato).
 ## Tema / branding
 
 Il tema è centralizzato in `src/app/globals.css` (token CSS usati da Tailwind v4 e shadcn/ui):
+
 - `--brand` / `--brand-foreground` e `--primary` / `--primary-foreground` — colori principali;
 - `--radius` — arrotondamento globale;
 - `--sidebar*` — colori della barra laterale;

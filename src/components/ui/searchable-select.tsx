@@ -57,14 +57,10 @@ function filterOption(option: SearchableSelectOption, query: string): boolean {
     return true;
   }
   const haystack = normalize(
-    [option.label, option.description, ...(option.keywords ?? [])]
-      .filter(Boolean)
-      .join(" ")
+    [option.label, option.description, ...(option.keywords ?? [])].filter(Boolean).join(" "),
   );
   const compact = haystack.replace(/\s+/g, "");
-  return tokens.every(
-    (token) => haystack.includes(token) || compact.includes(token)
-  );
+  return tokens.every((token) => haystack.includes(token) || compact.includes(token));
 }
 
 function itemToStringLabel(option: SearchableSelectOption): string {
@@ -75,16 +71,13 @@ function itemToStringValue(option: SearchableSelectOption): string {
   return option.value;
 }
 
-function isItemEqualToValue(
-  item: SearchableSelectOption,
-  value: SearchableSelectOption
-): boolean {
+function isItemEqualToValue(item: SearchableSelectOption, value: SearchableSelectOption): boolean {
   return item.value === value.value;
 }
 
 function findOption(
   options: SearchableSelectOption[],
-  value: string | null | undefined
+  value: string | null | undefined,
 ): SearchableSelectOption | null {
   if (value == null) {
     return null;
@@ -95,17 +88,10 @@ function findOption(
 function SelectPopup({ emptyMessage }: { emptyMessage: string }) {
   return (
     <Combobox.Portal>
-      <Combobox.Positioner
-        side="bottom"
-        sideOffset={4}
-        align="start"
-        className="isolate z-50"
-      >
+      <Combobox.Positioner side="bottom" sideOffset={4} align="start" className="isolate z-50">
         <Combobox.Popup className="max-h-[min(var(--available-height),18rem)] w-(--anchor-width) min-w-48 max-w-(--available-width) origin-(--transform-origin) overflow-y-auto overscroll-contain rounded-lg bg-popover p-1 text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95">
           <Combobox.Empty>
-            <p className="px-2 py-3 text-center text-xs text-muted-foreground">
-              {emptyMessage}
-            </p>
+            <p className="px-2 py-3 text-center text-xs text-muted-foreground">{emptyMessage}</p>
           </Combobox.Empty>
           <Combobox.List>
             {(option: SearchableSelectOption) => (
@@ -118,9 +104,7 @@ function SelectPopup({ emptyMessage }: { emptyMessage: string }) {
                   <CheckIcon className="size-3.5" />
                 </Combobox.ItemIndicator>
                 <span className="col-start-2 min-w-0">
-                  <span className="block truncate font-medium">
-                    {option.label}
-                  </span>
+                  <span className="block truncate font-medium">{option.label}</span>
                   {option.description ? (
                     <span className="block truncate text-xs font-normal text-muted-foreground">
                       {option.description}
@@ -169,10 +153,8 @@ function SingleSearchableSelect({
   const generatedId = React.useId();
   const inputId = id ?? generatedId;
 
-  const selected =
-    value !== undefined ? findOption(options, value) : undefined;
-  const initial =
-    value === undefined ? findOption(options, defaultValue) : undefined;
+  const selected = value !== undefined ? findOption(options, value) : undefined;
+  const initial = value === undefined ? findOption(options, defaultValue) : undefined;
 
   return (
     <Combobox.Root
@@ -187,9 +169,7 @@ function SingleSearchableSelect({
       defaultValue={initial}
       onValueChange={(next) => onValueChange?.(next ? next.value : null)}
     >
-      <Combobox.InputGroup
-        className={cn(inputGroupClassName, sizeClasses[size], className)}
-      >
+      <Combobox.InputGroup className={cn(inputGroupClassName, sizeClasses[size], className)}>
         <SearchIcon className="size-3.5 shrink-0 text-muted-foreground" />
         <Combobox.Input
           id={inputId}
@@ -253,12 +233,7 @@ function MultipleSearchableSelect({
       }}
     >
       <Combobox.InputGroup
-        className={cn(
-          inputGroupClassName,
-          "flex-wrap py-1",
-          sizeClasses[size],
-          className
-        )}
+        className={cn(inputGroupClassName, "flex-wrap py-1", sizeClasses[size], className)}
       >
         <Combobox.Value>
           {(selectedOptions: SearchableSelectOption[]) => (
@@ -279,9 +254,7 @@ function MultipleSearchableSelect({
               ))}
               <Combobox.Input
                 id={inputId}
-                placeholder={
-                  selectedOptions.length === 0 ? placeholder : undefined
-                }
+                placeholder={selectedOptions.length === 0 ? placeholder : undefined}
                 disabled={disabled}
                 className="h-6 min-w-24 flex-1 bg-transparent outline-hidden placeholder:text-muted-foreground disabled:cursor-not-allowed"
               />

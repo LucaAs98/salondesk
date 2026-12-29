@@ -23,10 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import {
-  SearchableSelect,
-  type SearchableSelectOption,
-} from "@/components/ui/searchable-select";
+import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/searchable-select";
 import {
   Sheet,
   SheetClose,
@@ -50,11 +47,12 @@ interface Props {
   timeZone: string;
 }
 
-const createStatusOptions: SearchableSelectOption[] =
-  CREATABLE_APPOINTMENT_STATUSES.map((status) => ({
+const createStatusOptions: SearchableSelectOption[] = CREATABLE_APPOINTMENT_STATUSES.map(
+  (status) => ({
     value: status,
     label: STATUS_LABELS[status],
-  }));
+  }),
+);
 
 export function AppointmentEditorDialog({
   open,
@@ -95,11 +93,11 @@ export function AppointmentEditorDialog({
 
   const initialDate = isEdit
     ? getLocalDateKey(new Date(appointment.startsAt), timeZone)
-    : dateKey ?? getLocalDateKey(new Date(), timeZone);
+    : (dateKey ?? getLocalDateKey(new Date(), timeZone));
   const initialTime = isEdit
     ? getLocalTimeValue(new Date(appointment.startsAt), timeZone)
     : "09:00";
-  const initialStaff = isEdit ? appointment.staffId ?? "" : defaultStaffId ?? "";
+  const initialStaff = isEdit ? (appointment.staffId ?? "") : (defaultStaffId ?? "");
 
   const staffOptions: SearchableSelectOption[] = staff.map((member) => ({
     value: member.id,
@@ -143,7 +141,10 @@ export function AppointmentEditorDialog({
           {isEdit ? <input type="hidden" name="appointmentId" value={appointment.id} /> : null}
 
           {state.status !== "idle" && state.message ? (
-            <AuthAlert status={state.status === "success" ? "success" : "error"} message={state.message} />
+            <AuthAlert
+              status={state.status === "success" ? "success" : "error"}
+              message={state.message}
+            />
           ) : null}
 
           {isEdit ? (
@@ -153,7 +154,8 @@ export function AppointmentEditorDialog({
                 {appointment.services.map((s) => s.serviceName).join(", ") || "Nessun servizio"}
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Durata: {appointment.totalDurationMinutes} min · {formatCurrency(appointment.totalAmount)}
+                Durata: {appointment.totalDurationMinutes} min ·{" "}
+                {formatCurrency(appointment.totalAmount)}
               </p>
             </div>
           ) : null}
@@ -161,13 +163,31 @@ export function AppointmentEditorDialog({
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="space-y-1.5">
               <Label htmlFor="appt-date">Data</Label>
-              <Input id="appt-date" name="date" type="date" defaultValue={initialDate} required disabled={isPending} />
-              {state.fieldErrors?.date ? <p className="text-xs text-destructive">{state.fieldErrors.date}</p> : null}
+              <Input
+                id="appt-date"
+                name="date"
+                type="date"
+                defaultValue={initialDate}
+                required
+                disabled={isPending}
+              />
+              {state.fieldErrors?.date ? (
+                <p className="text-xs text-destructive">{state.fieldErrors.date}</p>
+              ) : null}
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="appt-time">Ora</Label>
-              <Input id="appt-time" name="startTime" type="time" defaultValue={initialTime} required disabled={isPending} />
-              {state.fieldErrors?.startTime ? <p className="text-xs text-destructive">{state.fieldErrors.startTime}</p> : null}
+              <Input
+                id="appt-time"
+                name="startTime"
+                type="time"
+                defaultValue={initialTime}
+                required
+                disabled={isPending}
+              />
+              {state.fieldErrors?.startTime ? (
+                <p className="text-xs text-destructive">{state.fieldErrors.startTime}</p>
+              ) : null}
             </div>
           </div>
 
@@ -182,7 +202,9 @@ export function AppointmentEditorDialog({
               emptyMessage="Nessun operatore trovato"
               disabled={isPending}
             />
-            {state.fieldErrors?.staffId ? <p className="text-xs text-destructive">{state.fieldErrors.staffId}</p> : null}
+            {state.fieldErrors?.staffId ? (
+              <p className="text-xs text-destructive">{state.fieldErrors.staffId}</p>
+            ) : null}
           </div>
 
           {!isEdit ? (
@@ -197,7 +219,9 @@ export function AppointmentEditorDialog({
                   emptyMessage="Nessun cliente trovato"
                   disabled={isPending}
                 />
-                {state.fieldErrors?.customerId ? <p className="text-xs text-destructive">{state.fieldErrors.customerId}</p> : null}
+                {state.fieldErrors?.customerId ? (
+                  <p className="text-xs text-destructive">{state.fieldErrors.customerId}</p>
+                ) : null}
               </div>
 
               <div className="space-y-1.5">
@@ -224,8 +248,14 @@ export function AppointmentEditorDialog({
                   emptyMessage="Nessun servizio trovato"
                   disabled={isPending}
                 />
-                {state.fieldErrors?.serviceIds ? <p className="text-xs text-destructive">{state.fieldErrors.serviceIds}</p> : null}
-                {selected.length > 0 ? <p className="text-xs text-muted-foreground">Totale: {totalDuration} min · {formatCurrency(totalPrice)}</p> : null}
+                {state.fieldErrors?.serviceIds ? (
+                  <p className="text-xs text-destructive">{state.fieldErrors.serviceIds}</p>
+                ) : null}
+                {selected.length > 0 ? (
+                  <p className="text-xs text-muted-foreground">
+                    Totale: {totalDuration} min · {formatCurrency(totalPrice)}
+                  </p>
+                ) : null}
               </div>
 
               <div className="space-y-1.5">
@@ -245,7 +275,16 @@ export function AppointmentEditorDialog({
           <SheetFooter>
             <SheetClose render={<Button variant="outline" type="button" />}>Chiudi</SheetClose>
             <Button type="submit" disabled={isPending}>
-              {isPending ? <><Loader2 className="animate-spin" />Salvataggio...</> : isEdit ? "Sposta" : "Crea"}
+              {isPending ? (
+                <>
+                  <Loader2 className="animate-spin" />
+                  Salvataggio...
+                </>
+              ) : isEdit ? (
+                "Sposta"
+              ) : (
+                "Crea"
+              )}
             </Button>
           </SheetFooter>
         </form>

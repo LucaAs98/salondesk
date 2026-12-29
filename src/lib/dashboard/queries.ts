@@ -7,10 +7,7 @@ import {
 import { isActiveAppointmentStatus } from "@/lib/appointments/validation";
 import { CLOSING_HOUR } from "@/lib/config";
 import { getDashboardContext } from "@/lib/dashboard/context";
-import {
-  type AppointmentStatus,
-  type MembershipRole,
-} from "@/lib/domain/types";
+import { type AppointmentStatus, type MembershipRole } from "@/lib/domain/types";
 import { createClient } from "@/lib/supabase/server";
 
 export type { AppointmentStatus, MembershipRole } from "@/lib/domain/types";
@@ -79,11 +76,7 @@ const EMPTY_STATS: DashboardStats = {
   minutesUntilClosing: 0,
 };
 
-function isSameLocalDay(
-  iso: string,
-  dateKey: string,
-  timeZone: string
-): boolean {
+function isSameLocalDay(iso: string, dateKey: string, timeZone: string): boolean {
   return getLocalDateKey(new Date(iso), timeZone) === dateKey;
 }
 
@@ -125,7 +118,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     supabase
       .from("appointments")
       .select(
-        "id, starts_at, ends_at, status, notes, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)"
+        "id, starts_at, ends_at, status, notes, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)",
       )
       .eq("salon_id", salon.id)
       .gte("starts_at", windowStart)
@@ -138,26 +131,20 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     }),
   ]);
 
-  const mappedAppointments: DashboardAppointment[] = (
-    appointmentsRes.data ?? []
-  ).map((row) => {
+  const mappedAppointments: DashboardAppointment[] = (appointmentsRes.data ?? []).map((row) => {
     const rawCustomer = row.customer;
-    const customer =
-      (Array.isArray(rawCustomer) ? rawCustomer[0] : rawCustomer) ?? null;
+    const customer = (Array.isArray(rawCustomer) ? rawCustomer[0] : rawCustomer) ?? null;
 
-    const services: DashboardAppointmentService[] = (
-      row.appointment_services ?? []
-    ).map((service) => ({
-      serviceName: service.service_name,
-      unitPrice: Number(service.unit_price),
-      durationMinutes: service.duration_minutes,
-      quantity: service.quantity,
-    }));
-
-    const totalAmount = services.reduce(
-      (sum, item) => sum + item.unitPrice * item.quantity,
-      0
+    const services: DashboardAppointmentService[] = (row.appointment_services ?? []).map(
+      (service) => ({
+        serviceName: service.service_name,
+        unitPrice: Number(service.unit_price),
+        durationMinutes: service.duration_minutes,
+        quantity: service.quantity,
+      }),
     );
+
+    const totalAmount = services.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
 
     return {
       id: row.id,
@@ -173,13 +160,11 @@ export async function getDashboardData(): Promise<DashboardData | null> {
   });
 
   const todayAppointments = mappedAppointments.filter((appointment) =>
-    isSameLocalDay(appointment.startsAt, todayKey, salon.timezone)
+    isSameLocalDay(appointment.startsAt, todayKey, salon.timezone),
   );
 
   const todayConfirmedCount = todayAppointments.filter(
-    (appointment) =>
-      appointment.status === "CONFIRMED" ||
-      appointment.status === "COMPLETED"
+    (appointment) => appointment.status === "CONFIRMED" || appointment.status === "COMPLETED",
   ).length;
 
   const todayEstimatedRevenue = todayAppointments
@@ -187,11 +172,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     .reduce((sum, appointment) => sum + appointment.totalAmount, 0);
 
   const closingTime = `${String(CLOSING_HOUR).padStart(2, "0")}:00`;
-  const closingDate = combineLocalDateTime(
-    todayKey,
-    closingTime,
-    salon.timezone
-  );
+  const closingDate = combineLocalDateTime(todayKey, closingTime, salon.timezone);
   const minutesUntilClosing = closingDate
     ? Math.round((closingDate.getTime() - now.getTime()) / 60000)
     : 0;
@@ -201,7 +182,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     .filter(
       (appointment) =>
         isSameLocalDay(appointment.startsAt, todayKey, salon.timezone) ||
-        new Date(appointment.startsAt) >= now
+        new Date(appointment.startsAt) >= now,
     )
     .slice(0, 8);
 

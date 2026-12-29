@@ -34,7 +34,7 @@ async function getSiteUrl(): Promise<string> {
 
 export async function loginAction(
   _prevState: AuthActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AuthActionState> {
   const email = normalizeEmail(formData.get("email"));
   const password = getStringValue(formData.get("password"));
@@ -66,7 +66,7 @@ export async function loginAction(
 
 export async function registerAction(
   _prevState: AuthActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AuthActionState> {
   const fullName = normalizeText(formData.get("fullName"));
   const email = normalizeEmail(formData.get("email"));
@@ -122,7 +122,7 @@ export async function registerAction(
 
 export async function forgotPasswordAction(
   _prevState: AuthActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AuthActionState> {
   const email = normalizeEmail(formData.get("email"));
 
@@ -158,7 +158,7 @@ export async function forgotPasswordAction(
 
 export async function resetPasswordAction(
   _prevState: AuthActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<AuthActionState> {
   const password = getStringValue(formData.get("password"));
   const confirmPassword = getStringValue(formData.get("confirmPassword"));

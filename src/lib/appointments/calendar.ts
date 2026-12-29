@@ -4,12 +4,11 @@ import { CLOSING_HOUR, OPENING_HOUR } from "@/lib/config";
 export const CALENDAR_START_HOUR = OPENING_HOUR;
 export const CALENDAR_END_HOUR = CLOSING_HOUR;
 export const HOUR_HEIGHT = 56;
-export const CALENDAR_HEIGHT =
-  (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * HOUR_HEIGHT;
+export const CALENDAR_HEIGHT = (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * HOUR_HEIGHT;
 
 export const CALENDAR_HOURS = Array.from(
   { length: CALENDAR_END_HOUR - CALENDAR_START_HOUR + 1 },
-  (_, index) => CALENDAR_START_HOUR + index
+  (_, index) => CALENDAR_START_HOUR + index,
 );
 
 export const STAFF_COLORS = [
@@ -52,9 +51,7 @@ export function getLocalMinutes(iso: string, timeZone: string): number {
   }).formatToParts(new Date(iso));
 
   const hour = Number(parts.find((part) => part.type === "hour")?.value ?? 0);
-  const minute = Number(
-    parts.find((part) => part.type === "minute")?.value ?? 0
-  );
+  const minute = Number(parts.find((part) => part.type === "minute")?.value ?? 0);
 
   return hour * 60 + minute;
 }
@@ -70,7 +67,7 @@ export function getTimePosition(
   startsAt: string,
   endsAt: string,
   timeZone: string,
-  fallbackMinutes = 30
+  fallbackMinutes = 30,
 ): CalendarPosition | null {
   const startMinutes = getLocalMinutes(startsAt, timeZone);
   let endMinutes = getLocalMinutes(endsAt, timeZone);
@@ -98,13 +95,13 @@ export function getTimePosition(
 
 export function getCalendarPosition(
   appointment: AgendaAppointment,
-  timeZone: string
+  timeZone: string,
 ): CalendarPosition | null {
   return getTimePosition(
     appointment.startsAt,
     appointment.endsAt,
     timeZone,
-    appointment.totalDurationMinutes
+    appointment.totalDurationMinutes,
   );
 }
 
@@ -117,7 +114,7 @@ export interface LaidOutAppointment<T> {
 
 export function layoutAppointments<T extends AgendaAppointment>(
   appointments: T[],
-  timeZone: string
+  timeZone: string,
 ): LaidOutAppointment<T>[] {
   const placed = appointments
     .map((appointment) => ({
@@ -125,10 +122,7 @@ export function layoutAppointments<T extends AgendaAppointment>(
       position: getCalendarPosition(appointment, timeZone),
     }))
     .filter(
-      (
-        item
-      ): item is { appointment: T; position: CalendarPosition } =>
-        item.position !== null
+      (item): item is { appointment: T; position: CalendarPosition } => item.position !== null,
     )
     .sort((a, b) => a.position.startMinutes - b.position.startMinutes);
 

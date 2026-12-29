@@ -19,20 +19,15 @@ import { Label } from "@/components/ui/label";
 import { AuthAlert } from "@/components/auth/auth-alert";
 
 export function ForgotPasswordForm() {
-  const [state, formAction, isPending] = useActionState(
-    forgotPasswordAction,
-    INITIAL_AUTH_STATE
-  );
+  const [state, formAction, isPending] = useActionState(forgotPasswordAction, INITIAL_AUTH_STATE);
 
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          Recupera la password
-        </CardTitle>
+        <CardTitle className="text-xl font-bold tracking-tight">Recupera la password</CardTitle>
         <CardDescription>
-          Inserisci l&apos;email associata al tuo account e ti invieremo un link
-          per impostare una nuova password.
+          Inserisci l&apos;email associata al tuo account e ti invieremo un link per impostare una
+          nuova password.
         </CardDescription>
       </CardHeader>
 
@@ -56,18 +51,11 @@ export function ForgotPasswordForm() {
               className="h-10"
             />
             {state.fieldErrors?.email ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.email}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.email}</p>
             ) : null}
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="h-10 w-full"
-            disabled={isPending}
-          >
+          <Button type="submit" size="lg" className="h-10 w-full" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="animate-spin" />

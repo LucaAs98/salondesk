@@ -1,10 +1,7 @@
 ﻿import { Badge } from "@/components/ui/badge";
 import { type AppointmentStatus } from "@/lib/domain/types";
 
-const STATUS_CONFIG: Record<
-  AppointmentStatus,
-  { label: string; className: string }
-> = {
+const STATUS_CONFIG: Record<AppointmentStatus, { label: string; className: string }> = {
   SCHEDULED: {
     label: "Programmato",
     className: "border-warning/30 bg-warning/10 text-warning",
@@ -27,11 +24,7 @@ const STATUS_CONFIG: Record<
   },
 };
 
-export function AppointmentStatusBadge({
-  status,
-}: {
-  status: AppointmentStatus;
-}) {
+export function AppointmentStatusBadge({ status }: { status: AppointmentStatus }) {
   const config = STATUS_CONFIG[status];
 
   return (
@@ -40,4 +33,3 @@ export function AppointmentStatusBadge({
     </Badge>
   );
 }
-

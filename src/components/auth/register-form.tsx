@@ -20,17 +20,12 @@ import { AuthAlert } from "@/components/auth/auth-alert";
 import { PasswordInput } from "@/components/auth/password-input";
 
 export function RegisterForm() {
-  const [state, formAction, isPending] = useActionState(
-    registerAction,
-    INITIAL_AUTH_STATE
-  );
+  const [state, formAction, isPending] = useActionState(registerAction, INITIAL_AUTH_STATE);
 
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          Crea il tuo account
-        </CardTitle>
+        <CardTitle className="text-xl font-bold tracking-tight">Crea il tuo account</CardTitle>
         <CardDescription>
           Inizia a gestire il tuo salone o barbershop con SalonDesk.
         </CardDescription>
@@ -56,9 +51,7 @@ export function RegisterForm() {
               className="h-10"
             />
             {state.fieldErrors?.fullName ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.fullName}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.fullName}</p>
             ) : null}
           </div>
 
@@ -76,9 +69,7 @@ export function RegisterForm() {
               className="h-10"
             />
             {state.fieldErrors?.email ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.email}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.email}</p>
             ) : null}
           </div>
 
@@ -95,9 +86,7 @@ export function RegisterForm() {
               className="h-10"
             />
             {state.fieldErrors?.password ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.password}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.password}</p>
             ) : (
               <p className="text-xs text-muted-foreground">
                 Usa almeno 8 caratteri per proteggere il tuo account.
@@ -118,18 +107,11 @@ export function RegisterForm() {
               className="h-10"
             />
             {state.fieldErrors?.confirmPassword ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.confirmPassword}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.confirmPassword}</p>
             ) : null}
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="h-10 w-full"
-            disabled={isPending}
-          >
+          <Button type="submit" size="lg" className="h-10 w-full" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="animate-spin" />

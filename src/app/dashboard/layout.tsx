@@ -5,11 +5,7 @@ import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getDashboardContext } from "@/lib/dashboard/context";
 
-async function DashboardLayoutContent({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+async function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
   await io();
 
   const context = await getDashboardContext();
@@ -53,11 +49,7 @@ function DashboardLayoutFallback() {
   );
 }
 
-export default function DashboardLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   return (
     <Suspense fallback={<DashboardLayoutFallback />}>
       <DashboardLayoutContent>{children}</DashboardLayoutContent>

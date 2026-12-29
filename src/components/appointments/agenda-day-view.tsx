@@ -7,11 +7,7 @@
   CalendarTimeOffBlock,
 } from "@/components/appointments/calendar-parts";
 import { Card, CardContent } from "@/components/ui/card";
-import {
-  CALENDAR_HEIGHT,
-  getTimePosition,
-  layoutAppointments,
-} from "@/lib/appointments/calendar";
+import { CALENDAR_HEIGHT, getTimePosition, layoutAppointments } from "@/lib/appointments/calendar";
 import { getLocalDateKey } from "@/lib/appointments/date";
 import {
   type AgendaAppointment,
@@ -47,17 +43,15 @@ export function AgendaDayView({
   onSelectAppointment,
 }: AgendaDayViewProps) {
   const dayAppointments = appointments.filter(
-    (appointment) =>
-      getLocalDateKey(new Date(appointment.startsAt), timeZone) === dateKey
+    (appointment) => getLocalDateKey(new Date(appointment.startsAt), timeZone) === dateKey,
   );
   const dayTimeOff = timeOff.filter(
-    (entry) =>
-      getLocalDateKey(new Date(entry.startsAt), timeZone) === dateKey
+    (entry) => getLocalDateKey(new Date(entry.startsAt), timeZone) === dateKey,
   );
 
   const knownStaffIds = new Set(staff.map((member) => member.id));
   const hasUnassigned = dayAppointments.some(
-    (appointment) => !appointment.staffId || !knownStaffIds.has(appointment.staffId)
+    (appointment) => !appointment.staffId || !knownStaffIds.has(appointment.staffId),
   );
 
   const columns: CalendarColumn[] = [
@@ -85,19 +79,14 @@ export function AgendaDayView({
   return (
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium capitalize text-muted-foreground">
-          {caption}
-        </p>
+        <p className="text-sm font-medium capitalize text-muted-foreground">{caption}</p>
         <CalendarLegend />
       </div>
 
       <Card className="min-h-0 min-w-0 flex-1 overflow-hidden py-0">
         <CardContent className="min-h-0 flex-1 overflow-auto p-0">
           <div className="min-w-full">
-            <div
-              className="sticky top-0 z-10 grid border-b bg-muted"
-              style={gridStyle}
-            >
+            <div className="sticky top-0 z-10 grid border-b bg-muted" style={gridStyle}>
               <div className="border-r px-2 py-2 text-[10px] font-medium tracking-wide text-muted-foreground uppercase">
                 Ora
               </div>
@@ -116,15 +105,14 @@ export function AgendaDayView({
               {columns.map((column) => {
                 const columnAppointments = dayAppointments.filter((appointment) =>
                   column.id === UNASSIGNED_ID
-                    ? !appointment.staffId ||
-                      !knownStaffIds.has(appointment.staffId)
-                    : appointment.staffId === column.id
+                    ? !appointment.staffId || !knownStaffIds.has(appointment.staffId)
+                    : appointment.staffId === column.id,
                 );
                 const laidOut = layoutAppointments(columnAppointments, timeZone);
                 const columnTimeOff = dayTimeOff.filter((entry) =>
                   column.id === UNASSIGNED_ID
                     ? !entry.membershipId || !knownStaffIds.has(entry.membershipId)
-                    : entry.membershipId === column.id
+                    : entry.membershipId === column.id,
                 );
 
                 return (
@@ -135,11 +123,7 @@ export function AgendaDayView({
                   >
                     <CalendarHourLines />
                     {columnTimeOff.map((entry) => {
-                      const position = getTimePosition(
-                        entry.startsAt,
-                        entry.endsAt,
-                        timeZone
-                      );
+                      const position = getTimePosition(entry.startsAt, entry.endsAt, timeZone);
                       if (!position) {
                         return null;
                       }

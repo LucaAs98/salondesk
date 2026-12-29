@@ -19,17 +19,12 @@ import { AuthAlert } from "@/components/auth/auth-alert";
 import { PasswordInput } from "@/components/auth/password-input";
 
 export function ResetPasswordForm() {
-  const [state, formAction, isPending] = useActionState(
-    resetPasswordAction,
-    INITIAL_AUTH_STATE
-  );
+  const [state, formAction, isPending] = useActionState(resetPasswordAction, INITIAL_AUTH_STATE);
 
   return (
     <Card className="w-full shadow-sm">
       <CardHeader className="space-y-1.5 pb-2">
-        <CardTitle className="text-xl font-bold tracking-tight">
-          Imposta nuova password
-        </CardTitle>
+        <CardTitle className="text-xl font-bold tracking-tight">Imposta nuova password</CardTitle>
         <CardDescription>
           Scegli una nuova password sicura per il tuo account SalonDesk.
         </CardDescription>
@@ -54,13 +49,9 @@ export function ResetPasswordForm() {
               className="h-10"
             />
             {state.fieldErrors?.password ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.password}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.password}</p>
             ) : (
-              <p className="text-xs text-muted-foreground">
-                Usa almeno 8 caratteri.
-              </p>
+              <p className="text-xs text-muted-foreground">Usa almeno 8 caratteri.</p>
             )}
           </div>
 
@@ -77,18 +68,11 @@ export function ResetPasswordForm() {
               className="h-10"
             />
             {state.fieldErrors?.confirmPassword ? (
-              <p className="text-xs text-destructive">
-                {state.fieldErrors.confirmPassword}
-              </p>
+              <p className="text-xs text-destructive">{state.fieldErrors.confirmPassword}</p>
             ) : null}
           </div>
 
-          <Button
-            type="submit"
-            size="lg"
-            className="h-10 w-full"
-            disabled={isPending}
-          >
+          <Button type="submit" size="lg" className="h-10 w-full" disabled={isPending}>
             {isPending ? (
               <>
                 <Loader2 className="animate-spin" />

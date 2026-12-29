@@ -9,18 +9,9 @@ import {
   formatMinutes,
   shortStaffLabel,
 } from "@/lib/appointments/calendar";
-import {
-  formatAppointmentRange,
-  formatCurrency,
-} from "@/lib/appointments/format";
-import {
-  type AgendaAppointment,
-  type AgendaTimeOff,
-} from "@/lib/appointments/queries";
-import {
-  isActiveAppointmentStatus,
-  STATUS_LABELS,
-} from "@/lib/appointments/validation";
+import { formatAppointmentRange, formatCurrency } from "@/lib/appointments/format";
+import { type AgendaAppointment, type AgendaTimeOff } from "@/lib/appointments/queries";
+import { isActiveAppointmentStatus, STATUS_LABELS } from "@/lib/appointments/validation";
 
 const STATUS_DOT: Record<AgendaAppointment["status"], string> = {
   SCHEDULED: "bg-warning",
@@ -42,7 +33,7 @@ export function CalendarHourLines() {
           key={hour}
           className={cn(
             "absolute inset-x-0 border-t",
-            index === 0 ? "border-border" : "border-border/60"
+            index === 0 ? "border-border" : "border-border/60",
           )}
           style={{ top: index * HOUR_HEIGHT }}
         />
@@ -99,9 +90,7 @@ export function CalendarAppointmentBlock({
   const services =
     appointment.services
       .map((service) =>
-        service.quantity > 1
-          ? `${service.serviceName} ×${service.quantity}`
-          : service.serviceName
+        service.quantity > 1 ? `${service.serviceName} ×${service.quantity}` : service.serviceName,
       )
       .join(", ") || "Nessun servizio";
 
@@ -109,7 +98,7 @@ export function CalendarAppointmentBlock({
     `${STATUS_LABELS[appointment.status]} · ${formatAppointmentRange(
       appointment.startsAt,
       appointment.endsAt,
-      timeZone
+      timeZone,
     )}`,
     `${appointment.customerName}${appointment.customerPhone ? ` · ${appointment.customerPhone}` : ""}`,
     staffLabel ? `Operatore: ${staffLabel}` : null,
@@ -138,26 +127,20 @@ export function CalendarAppointmentBlock({
         getStaffColor(colorIndex),
         isInactive && "opacity-50 saturate-50",
         appointment.status === "COMPLETED" && "saturate-75",
-        onSelect && "cursor-pointer"
+        onSelect && "cursor-pointer",
       )}
       style={style}
     >
       <div className="flex items-center gap-1 text-[11px] font-semibold">
-        <span
-          className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[appointment.status])}
-        />
-        <span className="tabular-nums">
-          {formatMinutes(position.startMinutes)}
-        </span>
+        <span className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[appointment.status])} />
+        <span className="tabular-nums">{formatMinutes(position.startMinutes)}</span>
         <span className="truncate">
           {showStaff && staffLabel
             ? `${shortStaffLabel(staffLabel)} · ${appointment.customerName}`
             : appointment.customerName}
         </span>
       </div>
-      {!compact ? (
-        <p className="mt-0.5 truncate text-[10px] opacity-80">{services}</p>
-      ) : null}
+      {!compact ? <p className="mt-0.5 truncate text-[10px] opacity-80">{services}</p> : null}
     </button>
   );
 }
@@ -179,14 +162,10 @@ export function CalendarTimeOffBlock({
 
   return (
     <div
-      title={`${label} · ${formatAppointmentRange(
-        timeOff.startsAt,
-        timeOff.endsAt,
-        timeZone
-      )}`}
+      title={`${label} · ${formatAppointmentRange(timeOff.startsAt, timeOff.endsAt, timeZone)}`}
       className={cn(
         "absolute overflow-hidden rounded-md border border-dashed border-muted-foreground/50 bg-muted/80 text-[10px] font-medium text-muted-foreground",
-        compact ? "left-0.5 w-1 rounded-none px-0 py-0" : "right-1 left-1 px-1.5 py-1"
+        compact ? "left-0.5 w-1 rounded-none px-0 py-0" : "right-1 left-1 px-1.5 py-1",
       )}
       style={{
         top: position.top + 2,
@@ -229,13 +208,7 @@ export function CalendarLegend() {
   );
 }
 
-export function CalendarStaffLabel({
-  label,
-  className,
-}: {
-  label: string;
-  className?: string;
-}) {
+export function CalendarStaffLabel({ label, className }: { label: string; className?: string }) {
   return (
     <span className={cn("truncate", className)} title={label}>
       {label}

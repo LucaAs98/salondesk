@@ -2,15 +2,12 @@
 
 import { revalidatePath } from "next/cache";
 import { getSalonContext } from "@/lib/appointments/context";
-import {
-  type CustomerActionState,
-  readTextField,
-} from "@/lib/customers/validation";
+import { type CustomerActionState, readTextField } from "@/lib/customers/validation";
 import { createClient } from "@/lib/supabase/server";
 
 export async function createCustomerAction(
   _prevState: CustomerActionState,
-  formData: FormData
+  formData: FormData,
 ): Promise<CustomerActionState> {
   const context = await getSalonContext();
   if (!context) {
