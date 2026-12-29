@@ -24,6 +24,14 @@ export function getStaffColor(index: number): string {
   return STAFF_COLORS[index % STAFF_COLORS.length];
 }
 
+/**
+ * Converte l'indice del colore salvato a DB (1-6, NULL = automatico)
+ * nell'indice 0-based della palette staff.
+ */
+export function getStaffColorIndex(colorIndex: number | null, position: number): number {
+  return colorIndex != null ? colorIndex - 1 : position;
+}
+
 export function shortStaffLabel(label: string): string {
   const trimmed = label.trim();
   if (trimmed.includes("(tu)")) {

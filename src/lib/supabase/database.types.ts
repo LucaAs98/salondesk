@@ -166,6 +166,7 @@ export type Database = {
       };
       memberships: {
         Row: {
+          color_index: number | null;
           created_at: string;
           full_name: string | null;
           id: string;
@@ -177,6 +178,7 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
+          color_index?: number | null;
           created_at?: string;
           full_name?: string | null;
           id?: string;
@@ -187,6 +189,7 @@ export type Database = {
           user_id: string;
         };
         Update: {
+          color_index?: number | null;
           created_at?: string;
           full_name?: string | null;
           id?: string;
@@ -388,7 +391,7 @@ export type Database = {
       is_salon_member: { Args: { p_salon_id: string }; Returns: boolean };
     };
     Enums: {
-      appointment_status: "SCHEDULED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
+      appointment_status: "SCHEDULED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
       membership_role: "OWNER" | "ADMIN" | "STAFF";
     };
     CompositeTypes: {
@@ -511,7 +514,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      appointment_status: ["SCHEDULED", "CONFIRMED", "COMPLETED", "CANCELLED", "NO_SHOW"],
+      appointment_status: ["SCHEDULED", "COMPLETED", "CANCELLED", "NO_SHOW"],
       membership_role: ["OWNER", "ADMIN", "STAFF"],
     },
   },

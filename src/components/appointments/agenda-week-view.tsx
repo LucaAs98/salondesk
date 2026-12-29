@@ -6,7 +6,12 @@
   CalendarTimeOffBlock,
 } from "@/components/appointments/calendar-parts";
 import { Card, CardContent } from "@/components/ui/card";
-import { CALENDAR_HEIGHT, getTimePosition, layoutAppointments } from "@/lib/appointments/calendar";
+import {
+  CALENDAR_HEIGHT,
+  getTimePosition,
+  getStaffColorIndex,
+  layoutAppointments,
+} from "@/lib/appointments/calendar";
 import { addDaysToKey, getLocalDateKey } from "@/lib/appointments/date";
 import { formatDateKey } from "@/lib/appointments/format";
 import {
@@ -62,7 +67,13 @@ export function AgendaWeekView({
   }
 
   const staffInfo = new Map(
-    staff.map((member, index) => [member.id, { label: member.label, colorIndex: index }]),
+    staff.map((member, index) => [
+      member.id,
+      {
+        label: member.label,
+        colorIndex: getStaffColorIndex(member.colorIndex, index),
+      },
+    ]),
   );
 
   const gridStyle = {
@@ -74,7 +85,7 @@ export function AgendaWeekView({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium capitalize text-muted-foreground">{caption}</p>
-        <CalendarLegend />
+        <CalendarLegend staff={staff} />
       </div>
 
       <Card className="min-h-0 min-w-0 flex-1 overflow-hidden py-0">

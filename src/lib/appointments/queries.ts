@@ -30,6 +30,8 @@ export interface AgendaStaff {
   role: MembershipRole;
   label: string;
   isCurrentUser: boolean;
+  /** Indice del colore della palette staff (1-6), se impostato a DB. */
+  colorIndex: number | null;
 }
 
 export interface AgendaCustomerOption {
@@ -88,7 +90,7 @@ export async function getAgendaOptions({
   const [staffRes, customersRes, servicesRes] = await Promise.all([
     supabase
       .from("memberships")
-      .select("id, user_id, role, is_active, full_name")
+      .select("id, user_id, role, is_active, full_name, color_index")
       .eq("salon_id", salonId)
       .eq("is_active", true)
       .order("created_at", { ascending: true }),
@@ -115,6 +117,7 @@ export async function getAgendaOptions({
       id: row.id,
       role: row.role,
       isCurrentUser: row.user_id === userId,
+      colorIndex: row.color_index ?? null,
       label:
         row.user_id === userId
           ? `${displayName} (tu)`

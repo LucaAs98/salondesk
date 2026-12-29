@@ -98,7 +98,7 @@ function SelectPopup({ emptyMessage }: { emptyMessage: string }) {
               <Combobox.Item
                 key={option.value}
                 value={option}
-                className="grid cursor-default grid-cols-[1rem_minmax(0,1fr)] items-start gap-2 rounded-md px-2 py-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
+                className="grid cursor-pointer grid-cols-[1rem_minmax(0,1fr)] items-start gap-2 rounded-md px-2 py-2 text-sm outline-hidden select-none data-highlighted:bg-accent data-highlighted:text-accent-foreground"
               >
                 <Combobox.ItemIndicator className="pointer-events-none col-start-1 mt-0.5 flex size-4 items-center justify-center">
                   <CheckIcon className="size-3.5" />

@@ -252,6 +252,7 @@ export function DashboardShell({
                   <form action={logoutAction}>
                     <DropdownMenuItem
                       variant="destructive"
+                      nativeButton
                       render={<button type="submit" className="w-full cursor-pointer" />}
                     >
                       <LogOut className="size-4" />

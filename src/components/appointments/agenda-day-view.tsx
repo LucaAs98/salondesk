@@ -7,7 +7,12 @@
   CalendarTimeOffBlock,
 } from "@/components/appointments/calendar-parts";
 import { Card, CardContent } from "@/components/ui/card";
-import { CALENDAR_HEIGHT, getTimePosition, layoutAppointments } from "@/lib/appointments/calendar";
+import {
+  CALENDAR_HEIGHT,
+  getTimePosition,
+  getStaffColorIndex,
+  layoutAppointments,
+} from "@/lib/appointments/calendar";
 import { getLocalDateKey } from "@/lib/appointments/date";
 import {
   type AgendaAppointment,
@@ -58,7 +63,7 @@ export function AgendaDayView({
     ...staff.map((member, index) => ({
       id: member.id,
       label: member.label,
-      colorIndex: index,
+      colorIndex: getStaffColorIndex(member.colorIndex, index),
     })),
     ...(hasUnassigned
       ? [
@@ -80,7 +85,7 @@ export function AgendaDayView({
     <div className="flex min-h-0 flex-1 flex-col gap-3">
       <div className="flex shrink-0 flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-medium capitalize text-muted-foreground">{caption}</p>
-        <CalendarLegend />
+        <CalendarLegend staff={staff} />
       </div>
 
       <Card className="min-h-0 min-w-0 flex-1 overflow-hidden py-0">

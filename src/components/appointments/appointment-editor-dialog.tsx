@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useTransition } from "react";
 import { Loader2 } from "lucide-react";
-import { createAppointmentAction, rescheduleAppointmentAction } from "@/lib/appointments/actions";
+import { createAppointmentAction, updateAppointmentAction } from "@/lib/appointments/actions";
 import { getLocalDateKey, getLocalTimeValue } from "@/lib/appointments/date";
 import { formatCurrency } from "@/lib/appointments/format";
 import {
@@ -13,7 +13,7 @@ import {
   type AgendaStaff,
 } from "@/lib/appointments/queries";
 import {
-  CREATABLE_APPOINTMENT_STATUSES,
+  APPOINTMENT_STATUSES,
   INITIAL_AGENDA_STATE,
   type AgendaActionState,
   STATUS_LABELS,
@@ -47,12 +47,10 @@ interface Props {
   timeZone: string;
 }
 
-const createStatusOptions: SearchableSelectOption[] = CREATABLE_APPOINTMENT_STATUSES.map(
-  (status) => ({
-    value: status,
-    label: STATUS_LABELS[status],
-  }),
-);
+const statusOptions: SearchableSelectOption[] = APPOINTMENT_STATUSES.map((status) => ({
+  value: status,
+  label: STATUS_LABELS[status],
+}));
 
 export function AppointmentEditorDialog({
   open,
@@ -78,7 +76,7 @@ export function AppointmentEditorDialog({
     const formData = new FormData(event.currentTarget);
     startTransition(async () => {
       const result = isEdit
-        ? await rescheduleAppointmentAction(state, formData)
+        ? await updateAppointmentAction(state, formData)
         : await createAppointmentAction(state, formData);
       setState(result);
       if (result.status === "success") {
@@ -129,15 +127,19 @@ export function AppointmentEditorDialog({
     >
       <SheetContent className="w-full overflow-y-auto sm:max-w-md">
         <SheetHeader>
-          <SheetTitle>{isEdit ? "Sposta appuntamento" : "Nuovo appuntamento"}</SheetTitle>
+          <SheetTitle>{isEdit ? "Modifica appuntamento" : "Nuovo appuntamento"}</SheetTitle>
           <SheetDescription>
             {isEdit
-              ? "Cambia giorno, ora o operatore. Controlliamo subito le sovrapposizioni."
+              ? "Aggiorna stato, data, ora, operatore o note dell'appuntamento."
               : "Crea velocemente un appuntamento."}
           </SheetDescription>
         </SheetHeader>
 
-        <form key={formKey} onSubmit={handleSubmit} className="flex flex-col gap-4 px-4">
+        <form
+          key={`${formKey}-${appointment?.id ?? "new"}`}
+          onSubmit={handleSubmit}
+          className="flex flex-col gap-4 px-4"
+        >
           {isEdit ? <input type="hidden" name="appointmentId" value={appointment.id} /> : null}
 
           {state.status !== "idle" && state.message ? (
@@ -207,6 +209,22 @@ export function AppointmentEditorDialog({
             ) : null}
           </div>
 
+          {isEdit ? (
+            <div className="space-y-1.5">
+              <Label htmlFor="appt-status">Stato</Label>
+              <SearchableSelect
+                id="appt-status"
+                name="status"
+                options={statusOptions}
+                defaultValue={appointment.status}
+                disabled={isPending}
+              />
+              {state.fieldErrors?.status ? (
+                <p className="text-xs text-destructive">{state.fieldErrors.status}</p>
+              ) : null}
+            </div>
+          ) : null}
+
           {!isEdit ? (
             <>
               <div className="space-y-1.5">
@@ -222,17 +240,6 @@ export function AppointmentEditorDialog({
                 {state.fieldErrors?.customerId ? (
                   <p className="text-xs text-destructive">{state.fieldErrors.customerId}</p>
                 ) : null}
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="appt-status">Stato</Label>
-                <SearchableSelect
-                  id="appt-status"
-                  name="status"
-                  options={createStatusOptions}
-                  defaultValue={CREATABLE_APPOINTMENT_STATUSES[0]}
-                  disabled={isPending}
-                />
               </div>
 
               <div className="space-y-1.5">
@@ -257,20 +264,24 @@ export function AppointmentEditorDialog({
                   </p>
                 ) : null}
               </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="appt-notes">Note</Label>
-                <Textarea
-                  id="appt-notes"
-                  name="notes"
-                  rows={2}
-                  maxLength={500}
-                  placeholder="Opzionale"
-                  disabled={isPending}
-                />
-              </div>
             </>
           ) : null}
+
+          <div className="space-y-1.5">
+            <Label htmlFor="appt-notes">Note</Label>
+            <Textarea
+              id="appt-notes"
+              name="notes"
+              rows={2}
+              maxLength={500}
+              defaultValue={isEdit ? (appointment.notes ?? "") : ""}
+              placeholder="Opzionale"
+              disabled={isPending}
+            />
+            {state.fieldErrors?.notes ? (
+              <p className="text-xs text-destructive">{state.fieldErrors.notes}</p>
+            ) : null}
+          </div>
 
           <SheetFooter>
             <SheetClose render={<Button variant="outline" type="button" />}>Chiudi</SheetClose>
@@ -281,7 +292,7 @@ export function AppointmentEditorDialog({
                   Salvataggio...
                 </>
               ) : isEdit ? (
-                "Sposta"
+                "Salva modifiche"
               ) : (
                 "Crea"
               )}

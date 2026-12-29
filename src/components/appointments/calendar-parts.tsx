@@ -6,16 +6,21 @@ import {
   HOUR_HEIGHT,
   type CalendarPosition,
   getStaffColor,
+  getStaffColorIndex,
   formatMinutes,
   shortStaffLabel,
 } from "@/lib/appointments/calendar";
 import { formatAppointmentRange, formatCurrency } from "@/lib/appointments/format";
-import { type AgendaAppointment, type AgendaTimeOff } from "@/lib/appointments/queries";
+import {
+  type AgendaAppointment,
+  type AgendaStaff,
+  type AgendaTimeOff,
+} from "@/lib/appointments/queries";
 import { isActiveAppointmentStatus, STATUS_LABELS } from "@/lib/appointments/validation";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const STATUS_DOT: Record<AgendaAppointment["status"], string> = {
   SCHEDULED: "bg-warning",
-  CONFIRMED: "bg-success",
   COMPLETED: "bg-info",
   CANCELLED: "bg-muted-foreground/60",
   NO_SHOW: "bg-destructive",
@@ -94,21 +99,6 @@ export function CalendarAppointmentBlock({
       )
       .join(", ") || "Nessun servizio";
 
-  const tooltip = [
-    `${STATUS_LABELS[appointment.status]} · ${formatAppointmentRange(
-      appointment.startsAt,
-      appointment.endsAt,
-      timeZone,
-    )}`,
-    `${appointment.customerName}${appointment.customerPhone ? ` · ${appointment.customerPhone}` : ""}`,
-    staffLabel ? `Operatore: ${staffLabel}` : null,
-    services,
-    formatCurrency(appointment.totalAmount),
-    appointment.notes ? `Note: ${appointment.notes}` : null,
-  ]
-    .filter(Boolean)
-    .join("\n");
-
   const style: CSSProperties = {
     top: position.top + 2,
     height: Math.max(position.height - 4, 22),
@@ -118,30 +108,61 @@ export function CalendarAppointmentBlock({
   };
 
   return (
-    <button
-      type="button"
-      title={tooltip}
-      onClick={onSelect ? () => onSelect(appointment) : undefined}
-      className={cn(
-        "absolute overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-xs transition-transform hover:-translate-y-px hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-        getStaffColor(colorIndex),
-        isInactive && "opacity-50 saturate-50",
-        appointment.status === "COMPLETED" && "saturate-75",
-        onSelect && "cursor-pointer",
-      )}
-      style={style}
-    >
-      <div className="flex items-center gap-1 text-[11px] font-semibold">
-        <span className={cn("size-1.5 shrink-0 rounded-full", STATUS_DOT[appointment.status])} />
-        <span className="tabular-nums">{formatMinutes(position.startMinutes)}</span>
-        <span className="truncate">
-          {showStaff && staffLabel
-            ? `${shortStaffLabel(staffLabel)} · ${appointment.customerName}`
-            : appointment.customerName}
-        </span>
-      </div>
-      {!compact ? <p className="mt-0.5 truncate text-[10px] opacity-80">{services}</p> : null}
-    </button>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <button
+            type="button"
+            onClick={onSelect ? () => onSelect(appointment) : undefined}
+            className={cn(
+              "absolute overflow-hidden rounded-md border px-1.5 py-1 text-left shadow-xs transition-transform hover:-translate-y-px hover:shadow-sm focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+              getStaffColor(colorIndex),
+              isInactive && "opacity-50 saturate-50",
+              appointment.status === "COMPLETED" && "saturate-75",
+              onSelect && "cursor-pointer",
+            )}
+            style={style}
+          />
+        }
+      >
+        <div className="flex items-center gap-1 text-[11px] font-semibold">
+          <span className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[appointment.status])} />
+          <span className="tabular-nums">{formatMinutes(position.startMinutes)}</span>
+          <span className="truncate">
+            {showStaff && staffLabel
+              ? `${shortStaffLabel(staffLabel)} · ${appointment.customerName}`
+              : appointment.customerName}
+          </span>
+        </div>
+        {!compact ? <p className="mt-0.5 truncate text-[10px] opacity-80">{services}</p> : null}
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={8} className="max-w-72">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-1.5 font-semibold">
+            <span className={cn("size-2 shrink-0 rounded-full", STATUS_DOT[appointment.status])} />
+            <span>{STATUS_LABELS[appointment.status]}</span>
+            <span className="opacity-70">·</span>
+            <span className="font-normal tabular-nums opacity-85">
+              {formatAppointmentRange(appointment.startsAt, appointment.endsAt, timeZone)}
+            </span>
+          </div>
+          <div>
+            <p className="font-medium">{appointment.customerName}</p>
+            {appointment.customerPhone ? (
+              <p className="text-[11px] tabular-nums opacity-80">{appointment.customerPhone}</p>
+            ) : null}
+          </div>
+          <div className="space-y-0.5 text-[11px] opacity-85">
+            {staffLabel ? <p>Operatore: {staffLabel}</p> : null}
+            <p>{services}</p>
+            <p className="font-medium">{formatCurrency(appointment.totalAmount)}</p>
+            {appointment.notes ? (
+              <p className="whitespace-pre-wrap">Note: {appointment.notes}</p>
+            ) : null}
+          </div>
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
@@ -161,57 +182,86 @@ export function CalendarTimeOffBlock({
   const label = timeOff.reason?.trim() || "Assente";
 
   return (
-    <div
-      title={`${label} · ${formatAppointmentRange(timeOff.startsAt, timeOff.endsAt, timeZone)}`}
-      className={cn(
-        "absolute overflow-hidden rounded-md border border-dashed border-muted-foreground/50 bg-muted/80 text-[10px] font-medium text-muted-foreground",
-        compact ? "left-0.5 w-1 rounded-none px-0 py-0" : "right-1 left-1 px-1.5 py-1",
-      )}
-      style={{
-        top: position.top + 2,
-        height: Math.max(position.height - 4, 20),
-      }}
-    >
-      {!compact ? <span className="block truncate">{label}</span> : null}
-    </div>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <div
+            tabIndex={0}
+            className={cn(
+              "absolute overflow-hidden rounded-md border border-dashed border-muted-foreground/50 bg-muted/80 text-[10px] font-medium text-muted-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              compact ? "left-0.5 w-1 rounded-none px-0 py-0" : "right-1 left-1 px-1.5 py-1",
+            )}
+            style={{
+              top: position.top + 2,
+              height: Math.max(position.height - 4, 20),
+            }}
+          />
+        }
+      >
+        {!compact ? <span className="block truncate">{label}</span> : null}
+      </TooltipTrigger>
+      <TooltipContent side="top" sideOffset={8}>
+        <div className="flex flex-col gap-0.5">
+          <span className="font-medium">{label}</span>
+          <span className="tabular-nums opacity-80">
+            {formatAppointmentRange(timeOff.startsAt, timeOff.endsAt, timeZone)}
+          </span>
+        </div>
+      </TooltipContent>
+    </Tooltip>
   );
 }
 
-export function CalendarLegend() {
+export function CalendarLegend({ staff }: { staff: AgendaStaff[] }) {
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm bg-staff-1-border" />
-        Occupato
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm border border-dashed border-border bg-muted/20" />
-        Libero
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-warning" />
-        Programmato
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-success" />
-        Confermato
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-full bg-muted-foreground/60" />
-        Annullato / no-show
-      </span>
-      <span className="inline-flex items-center gap-1.5">
-        <span className="size-2.5 rounded-sm border border-dashed border-muted-foreground/50 bg-muted" />
-        Assenza / time off
-      </span>
+      {staff.map((member, index) => (
+        <span key={member.id} className="inline-flex items-center gap-1.5">
+          <span
+            className={cn(
+              "inline-flex h-4 w-8 shrink-0 items-center justify-center rounded-[5px]",
+              getStaffColor(getStaffColorIndex(member.colorIndex, index)),
+            )}
+          />
+          <span className="max-w-28 truncate">{member.label}</span>
+        </span>
+      ))}
+      {(
+        [
+          ["bg-warning", "Programmato"],
+          ["bg-info", "Completato"],
+          ["bg-muted-foreground/60", "Annullato"],
+          ["bg-destructive", "Assente"],
+        ] as const
+      ).map(([dot, label]) => (
+        <span key={label} className="inline-flex items-center gap-1.5">
+          <span className="inline-flex h-4 w-8 items-center justify-center rounded-[5px] border border-border bg-muted/60">
+            <span className={cn("size-2 rounded-full", dot)} />
+          </span>
+          {label}
+        </span>
+      ))}
     </div>
   );
 }
 
 export function CalendarStaffLabel({ label, className }: { label: string; className?: string }) {
   return (
-    <span className={cn("truncate", className)} title={label}>
-      {label}
-    </span>
+    <Tooltip>
+      <TooltipTrigger
+        render={
+          <span
+            tabIndex={0}
+            className={cn(
+              "truncate rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              className,
+            )}
+          />
+        }
+      >
+        {label}
+      </TooltipTrigger>
+      <TooltipContent>{label}</TooltipContent>
+    </Tooltip>
   );
 }

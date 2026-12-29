@@ -4,14 +4,16 @@ import { addMinutes, differenceInMinutes } from "date-fns";
 import { revalidatePath } from "next/cache";
 import { getSalonContext } from "@/lib/appointments/context";
 import { combineLocalDateTime, isValidDateKey, normalizeDateKey } from "@/lib/appointments/date";
+import { type AppointmentStatus } from "@/lib/domain/types";
 import {
   type AgendaActionFieldErrors,
   type AgendaActionState,
   getStringValue,
   hasAgendaErrors,
   isActiveAppointmentStatus,
-  isCreatableAppointmentStatus,
+  isAppointmentStatus,
   normalizeUuid,
+  STATUS_LABELS,
 } from "@/lib/appointments/validation";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,8 +39,7 @@ export async function createAppointmentAction(
   const rawDate = formData.get("date");
   const dateKey = normalizeDateKey(typeof rawDate === "string" ? rawDate : null);
   const startTime = getStringValue(formData.get("startTime"));
-  const rawStatus = getStringValue(formData.get("status"));
-  const status = isCreatableAppointmentStatus(rawStatus) ? rawStatus : null;
+  const status: AppointmentStatus = "SCHEDULED";
   const notes = getStringValue(formData.get("notes"));
   const serviceIds = Array.from(
     new Set(
@@ -61,9 +62,6 @@ export async function createAppointmentAction(
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
     fieldErrors.startTime = "Inserisci un orario valido.";
   }
-  if (!status) {
-    fieldErrors.form = "Stato appuntamento non valido.";
-  }
   if (!serviceIds.length) {
     fieldErrors.serviceIds = "Seleziona almeno un servizio.";
   }
@@ -71,7 +69,7 @@ export async function createAppointmentAction(
     fieldErrors.notes = "Le note non devono superare 500 caratteri.";
   }
 
-  if (hasAgendaErrors(fieldErrors) || !status) {
+  if (hasAgendaErrors(fieldErrors)) {
     return {
       status: "error",
       message: "Controlla i campi evidenziati.",
@@ -232,7 +230,7 @@ export async function createAppointmentAction(
     message: "Appuntamento creato correttamente.",
   };
 }
-export async function rescheduleAppointmentAction(
+export async function updateAppointmentAction(
   _prevState: AgendaActionState,
   formData: FormData,
 ): Promise<AgendaActionState> {
@@ -250,6 +248,9 @@ export async function rescheduleAppointmentAction(
   const rawDate = formData.get("date");
   const dateKey = normalizeDateKey(typeof rawDate === "string" ? rawDate : null);
   const startTime = getStringValue(formData.get("startTime"));
+  const rawStatus = getStringValue(formData.get("status"));
+  const status = isAppointmentStatus(rawStatus) ? rawStatus : null;
+  const notes = getStringValue(formData.get("notes"));
 
   if (!appointmentId) {
     fieldErrors.appointmentId = "Appuntamento non valido.";
@@ -263,8 +264,14 @@ export async function rescheduleAppointmentAction(
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime)) {
     fieldErrors.startTime = "Inserisci un orario valido.";
   }
+  if (!status) {
+    fieldErrors.status = "Seleziona uno stato valido.";
+  }
+  if (notes.length > 500) {
+    fieldErrors.notes = "Le note non devono superare 500 caratteri.";
+  }
 
-  if (hasAgendaErrors(fieldErrors)) {
+  if (hasAgendaErrors(fieldErrors) || !status) {
     return {
       status: "error",
       message: "Controlla i campi evidenziati.",
@@ -324,34 +331,36 @@ export async function rescheduleAppointmentAction(
   const startsIso = startsAt.toISOString();
   const endsIso = endsAt.toISOString();
 
-  const [appointmentsRes, timeOffRes] = await Promise.all([
-    supabase
-      .from("appointments")
-      .select("id, status")
-      .eq("salon_id", context.salonId)
-      .eq("staff_id", staffId)
-      .neq("id", appointmentId)
-      .lt("starts_at", endsIso)
-      .gt("ends_at", startsIso),
-    supabase
-      .from("time_off")
-      .select("id")
-      .eq("salon_id", context.salonId)
-      .eq("membership_id", staffId)
-      .lt("starts_at", endsIso)
-      .gt("ends_at", startsIso),
-  ]);
+  if (isActiveAppointmentStatus(status)) {
+    const [appointmentsRes, timeOffRes] = await Promise.all([
+      supabase
+        .from("appointments")
+        .select("id, status")
+        .eq("salon_id", context.salonId)
+        .eq("staff_id", staffId)
+        .neq("id", appointmentId)
+        .lt("starts_at", endsIso)
+        .gt("ends_at", startsIso),
+      supabase
+        .from("time_off")
+        .select("id")
+        .eq("salon_id", context.salonId)
+        .eq("membership_id", staffId)
+        .lt("starts_at", endsIso)
+        .gt("ends_at", startsIso),
+    ]);
 
-  const hasAppointmentConflict = (appointmentsRes.data ?? []).some((appointment) =>
-    isActiveAppointmentStatus(appointment.status),
-  );
+    const hasAppointmentConflict = (appointmentsRes.data ?? []).some((appointment) =>
+      isActiveAppointmentStatus(appointment.status),
+    );
 
-  if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {
-    return {
-      status: "error",
-      message: "Operatore occupato o in assenza in questa fascia.",
-      fieldErrors: { startTime: "Fascia non disponibile." },
-    };
+    if (hasAppointmentConflict || (timeOffRes.data ?? []).length > 0) {
+      return {
+        status: "error",
+        message: "Operatore occupato o in assenza in questa fascia.",
+        fieldErrors: { startTime: "Fascia non disponibile." },
+      };
+    }
   }
 
   const { error: updateError } = await supabase
@@ -360,6 +369,8 @@ export async function rescheduleAppointmentAction(
       staff_id: staffId,
       starts_at: startsIso,
       ends_at: endsIso,
+      status,
+      notes: notes || null,
     })
     .eq("id", appointmentId)
     .eq("salon_id", context.salonId);
@@ -367,7 +378,7 @@ export async function rescheduleAppointmentAction(
   if (updateError) {
     return {
       status: "error",
-      message: "Impossibile spostare l'appuntamento.",
+      message: "Impossibile aggiornare l'appuntamento.",
       fieldErrors: { form: updateError.message },
     };
   }
@@ -377,6 +388,57 @@ export async function rescheduleAppointmentAction(
 
   return {
     status: "success",
-    message: "Appuntamento spostato.",
+    message: "Appuntamento aggiornato.",
+  };
+}
+
+export async function updateAppointmentStatusAction(
+  appointmentId: string,
+  nextStatus: AppointmentStatus,
+): Promise<{ status: "success" | "error"; message?: string }> {
+  const context = await getSalonContext();
+  if (!context) {
+    return {
+      status: "error",
+      message: "Sessione non valida. Effettua nuovamente l'accesso.",
+    };
+  }
+
+  const id = normalizeUuid(appointmentId);
+  if (!id || !isAppointmentStatus(nextStatus)) {
+    return {
+      status: "error",
+      message: "Dati appuntamento non validi.",
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("appointments")
+    .update({ status: nextStatus })
+    .eq("id", id)
+    .eq("salon_id", context.salonId)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return {
+      status: "error",
+      message: "Impossibile aggiornare lo stato dell'appuntamento.",
+    };
+  }
+  if (!data) {
+    return {
+      status: "error",
+      message: "Appuntamento non trovato.",
+    };
+  }
+
+  revalidatePath("/dashboard/appointments");
+  revalidatePath("/dashboard");
+
+  return {
+    status: "success",
+    message: `Stato aggiornato: ${STATUS_LABELS[nextStatus]}.`,
   };
 }

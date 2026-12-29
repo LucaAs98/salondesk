@@ -6,10 +6,6 @@ const STATUS_CONFIG: Record<AppointmentStatus, { label: string; className: strin
     label: "Programmato",
     className: "border-warning/30 bg-warning/10 text-warning",
   },
-  CONFIRMED: {
-    label: "Confermato",
-    className: "border-success/30 bg-success/10 text-success",
-  },
   COMPLETED: {
     label: "Completato",
     className: "border-info/30 bg-info/10 text-info",

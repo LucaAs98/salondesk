@@ -3,6 +3,7 @@ import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { getDashboardContext } from "@/lib/dashboard/context";
 
 async function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -14,17 +15,19 @@ async function DashboardLayoutContent({ children }: { children: React.ReactNode 
   }
 
   return (
-    <DashboardShell
-      salonName={context.salon?.name ?? null}
-      salonAddress={context.salon?.address ?? null}
-      salonPhone={context.salon?.phone ?? null}
-      salonTimezone={context.salon?.timezone}
-      role={context.role}
-      userDisplayName={context.displayName}
-      userEmail={context.userEmail}
-    >
-      {children}
-    </DashboardShell>
+    <TooltipProvider>
+      <DashboardShell
+        salonName={context.salon?.name ?? null}
+        salonAddress={context.salon?.address ?? null}
+        salonPhone={context.salon?.phone ?? null}
+        salonTimezone={context.salon?.timezone}
+        role={context.role}
+        userDisplayName={context.displayName}
+        userEmail={context.userEmail}
+      >
+        {children}
+      </DashboardShell>
+    </TooltipProvider>
   );
 }
 

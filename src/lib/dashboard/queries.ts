@@ -37,13 +37,15 @@ export interface DashboardAppointment {
   notes: string | null;
   customerName: string;
   customerPhone: string | null;
+  staffId: string | null;
   services: DashboardAppointmentService[];
   totalAmount: number;
+  totalDurationMinutes: number;
 }
 
 export interface DashboardStats {
   todayAppointmentsCount: number;
-  todayConfirmedCount: number;
+  todayCompletedCount: number;
   todayEstimatedRevenue: number;
   closingTime: string;
   minutesUntilClosing: number;
@@ -70,7 +72,7 @@ const EMPTY_OPTIONS: AgendaOptions = {
 
 const EMPTY_STATS: DashboardStats = {
   todayAppointmentsCount: 0,
-  todayConfirmedCount: 0,
+  todayCompletedCount: 0,
   todayEstimatedRevenue: 0,
   closingTime: `${String(CLOSING_HOUR).padStart(2, "0")}:00`,
   minutesUntilClosing: 0,
@@ -118,7 +120,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     supabase
       .from("appointments")
       .select(
-        "id, starts_at, ends_at, status, notes, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)",
+        "id, starts_at, ends_at, status, notes, staff_id, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)",
       )
       .eq("salon_id", salon.id)
       .gte("starts_at", windowStart)
@@ -145,6 +147,10 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     );
 
     const totalAmount = services.reduce((sum, item) => sum + item.unitPrice * item.quantity, 0);
+    const totalDurationMinutes = services.reduce(
+      (sum, item) => sum + item.durationMinutes * item.quantity,
+      0,
+    );
 
     return {
       id: row.id,
@@ -154,8 +160,10 @@ export async function getDashboardData(): Promise<DashboardData | null> {
       notes: row.notes,
       customerName: buildCustomerName(customer),
       customerPhone: customer?.phone ?? null,
+      staffId: row.staff_id ?? null,
       services,
       totalAmount,
+      totalDurationMinutes,
     };
   });
 
@@ -163,8 +171,8 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     isSameLocalDay(appointment.startsAt, todayKey, salon.timezone),
   );
 
-  const todayConfirmedCount = todayAppointments.filter(
-    (appointment) => appointment.status === "CONFIRMED" || appointment.status === "COMPLETED",
+  const todayCompletedCount = todayAppointments.filter(
+    (appointment) => appointment.status === "COMPLETED",
   ).length;
 
   const todayEstimatedRevenue = todayAppointments
@@ -177,14 +185,10 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     ? Math.round((closingDate.getTime() - now.getTime()) / 60000)
     : 0;
 
-  // Prossimi appuntamenti: quelli di oggi + i futuri, in ordine cronologico.
-  const upcomingAppointments = mappedAppointments
-    .filter(
-      (appointment) =>
-        isSameLocalDay(appointment.startsAt, todayKey, salon.timezone) ||
-        new Date(appointment.startsAt) >= now,
-    )
-    .slice(0, 8);
+  // Prossimi appuntamenti: solo quelli di oggi ancora in corso o futuri, in ordine cronologico.
+  const upcomingAppointments = todayAppointments
+    .filter((appointment) => new Date(appointment.endsAt) >= now)
+    .slice(0, 10);
 
   return {
     user: userSummary,
@@ -192,7 +196,7 @@ export async function getDashboardData(): Promise<DashboardData | null> {
     role,
     stats: {
       todayAppointmentsCount: todayAppointments.length,
-      todayConfirmedCount,
+      todayCompletedCount,
       todayEstimatedRevenue,
       closingTime,
       minutesUntilClosing,

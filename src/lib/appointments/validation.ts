@@ -2,7 +2,6 @@
 
 export const APPOINTMENT_STATUSES = [
   "SCHEDULED",
-  "CONFIRMED",
   "COMPLETED",
   "CANCELLED",
   "NO_SHOW",
@@ -20,20 +19,12 @@ export const INACTIVE_APPOINTMENT_STATUSES = [
   "NO_SHOW",
 ] as const satisfies readonly AppointmentStatus[];
 
-/** Stati selezionabili al momento della creazione. */
-export const CREATABLE_APPOINTMENT_STATUSES = [
-  "SCHEDULED",
-  "CONFIRMED",
-] as const satisfies readonly AppointmentStatus[];
-
 const appointmentStatusSet: ReadonlySet<string> = new Set(APPOINTMENT_STATUSES);
 const membershipRoleSet: ReadonlySet<string> = new Set(MEMBERSHIP_ROLES);
 const inactiveStatusSet: ReadonlySet<string> = new Set(INACTIVE_APPOINTMENT_STATUSES);
-const creatableStatusSet: ReadonlySet<string> = new Set(CREATABLE_APPOINTMENT_STATUSES);
 
 export const STATUS_LABELS: Record<AppointmentStatus, string> = {
   SCHEDULED: "Programmato",
-  CONFIRMED: "Confermato",
   COMPLETED: "Completato",
   CANCELLED: "Annullato",
   NO_SHOW: "Assente",
@@ -45,6 +36,7 @@ export interface AgendaActionFieldErrors {
   staffId?: string;
   date?: string;
   startTime?: string;
+  status?: string;
   notes?: string;
   serviceIds?: string;
   form?: string;
@@ -81,12 +73,6 @@ export function isMembershipRole(value: string): value is MembershipRole {
 
 export function isActiveAppointmentStatus(status: AppointmentStatus): boolean {
   return !inactiveStatusSet.has(status);
-}
-
-export function isCreatableAppointmentStatus(
-  value: unknown,
-): value is (typeof CREATABLE_APPOINTMENT_STATUSES)[number] {
-  return typeof value === "string" && creatableStatusSet.has(value);
 }
 
 export function hasAgendaErrors(errors: AgendaActionFieldErrors): boolean {
