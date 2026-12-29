@@ -33,7 +33,8 @@ a mano su quel salone vengono sostituiti.
 - **Locale**: `npm run seed` (equivale a `npx supabase db query -f supabase/seed.sql`). Non tocca
   gli utenti Auth: usa gli utenti esistenti e, se manca, imposta il loro `full_name` nei metadata.
   Dopo `npx supabase db reset` registra almeno un utente locale e poi esegui `npm run seed`.
-- **Remoto**: prima applica la migration con `npx supabase db push`, poi esegui
+- **Remoto**: prima applica la migration con `npx supabase db push --remote --yes` (attenzione:
+  nella CLI v3 `db push` senza `--remote` agisce in locale), poi esegui
   `npx supabase db query --remote --yes -f supabase/seed.sql` (servono almeno un utente Auth e il
   progetto Supabase raggiungibile). Il seed non crea utenti Auth.
 - I nomi degli operatori sono salvati in `memberships.full_name`, così sono visibili a tutti i
@@ -52,7 +53,7 @@ a mano su quel salone vengono sostituiti.
 ### Schema/migrazioni
 - Schema versionato in `supabase/migrations/` (fonte di verità).
 - Per verificare l'allineamento locale/remoto: `npx supabase migration list --remote`.
-- Per applicare nuove migration al remote: `npx supabase db push` (da fare con attenzione).
+- Per applicare nuove migration al remote: `npx supabase db push --remote --yes` (da fare con attenzione).
 
 ### Nota importante
 Prima di questo fix `.env.local` puntava al DB remoto: lo sviluppo locale scriveva sui dati "prod".
@@ -88,5 +89,5 @@ I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 - [x] Env vars Vercel: solo `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (da `.env.remote`).
 - [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
 - [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
-- [ ] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push`).
+- [x] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push --remote --yes`).
 - [ ] Funzionalità ancora fuori dall'MVP demo (es. gestione servizi/clienti, multi-salone, onboarding): da valutare prima della pubblicazione "completa".
