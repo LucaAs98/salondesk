@@ -1,7 +1,8 @@
 import { type AgendaAppointment } from "@/lib/appointments/queries";
+import { CLOSING_HOUR, OPENING_HOUR } from "@/lib/config";
 
-export const CALENDAR_START_HOUR = 8;
-export const CALENDAR_END_HOUR = 20;
+export const CALENDAR_START_HOUR = OPENING_HOUR;
+export const CALENDAR_END_HOUR = CLOSING_HOUR;
 export const HOUR_HEIGHT = 56;
 export const CALENDAR_HEIGHT =
   (CALENDAR_END_HOUR - CALENDAR_START_HOUR) * HOUR_HEIGHT;
@@ -25,13 +26,15 @@ export function getStaffColor(index: number): string {
 }
 
 export function shortStaffLabel(label: string): string {
-  if (label.includes("(tu)")) {
+  const trimmed = label.trim();
+  if (trimmed.includes("(tu)")) {
     return "Tu";
   }
-  if (label.startsWith("Collaboratore ")) {
-    return `Op. ${label.slice(14, 18)}`;
+  if (trimmed.startsWith("Collaboratore ")) {
+    return `Op. ${trimmed.slice(14, 18)}`;
   }
-  return label;
+  const [firstName] = trimmed.split(/\s+/);
+  return firstName || trimmed;
 }
 
 export function formatMinutes(minutes: number): string {

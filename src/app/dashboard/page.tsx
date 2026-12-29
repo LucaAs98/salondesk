@@ -1,19 +1,19 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { io } from "next/cache";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 import {
-  CalendarClock,
   CalendarDays,
+  Clock,
   Euro,
-  Sparkles,
   Store,
-  TrendingUp,
-  Users,
+  type LucideIcon,
 } from "lucide-react";
-import { formatCurrency } from "@/lib/appointments/format";
-import { APP_LOCALE } from "@/lib/config";
+import { formatAppointmentRange, formatCurrency, formatDateKey } from "@/lib/appointments/format";
+import { getLocalDateKey } from "@/lib/appointments/date";
 import { getDashboardData } from "@/lib/dashboard/queries";
+import { DashboardQuickActions } from "@/components/dashboard/dashboard-quick-actions";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { AppointmentStatusBadge } from "@/components/dashboard/status-badge";
 import {
@@ -38,51 +38,45 @@ export const metadata: Metadata = {
   description: "Panoramica operativa del salone SalonDesk.",
 };
 
-function formatDayAndTime(
-  startsAtIso: string,
-  endsAtIso: string,
-  timeZone: string
-) {
-  const start = new Date(startsAtIso);
-  const end = new Date(endsAtIso);
-
-  const dayLabel = new Intl.DateTimeFormat(APP_LOCALE, {
-    timeZone,
-    weekday: "short",
-    day: "2-digit",
-    month: "short",
-  }).format(start);
-
-  const timeFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
-    timeZone,
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-
-  return {
-    dayLabel,
-    timeRange: `${timeFormatter.format(start)} – ${timeFormatter.format(end)}`,
-  };
+function formatCountdown(minutes: number): string {
+  if (minutes <= 0) {
+    return "Chiuso per oggi";
+  }
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  if (hours === 0) {
+    return `Mancano ${rest} min`;
+  }
+  return rest > 0 ? `Mancano ${hours}h ${rest}m` : `Mancano ${hours}h`;
 }
 
-function formatDateRange(
-  startsAtIso: string,
-  endsAtIso: string,
-  timeZone: string
-): string {
-  const start = new Date(startsAtIso);
-  const end = new Date(endsAtIso);
-
-  const dateFormatter = new Intl.DateTimeFormat(APP_LOCALE, {
-    timeZone,
-    day: "2-digit",
-    month: "short",
-  });
-
-  const startStr = dateFormatter.format(start);
-  const endStr = dateFormatter.format(end);
-
-  return startStr === endStr ? startStr : `${startStr} – ${endStr}`;
+function StatCard({
+  icon: Icon,
+  label,
+  value,
+  hint,
+}: {
+  icon: LucideIcon;
+  label: string;
+  value: string;
+  hint: string;
+}) {
+  return (
+    <Card size="sm">
+      <CardContent className="flex items-start gap-3">
+        <div className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+          <Icon className="size-4" />
+        </div>
+        <div className="min-w-0">
+          <p className="text-xs font-medium text-muted-foreground">{label}</p>
+          <p className="text-xl font-semibold tabular-nums tracking-tight">
+            {value}
+          </p>
+          <p className="mt-0.5 text-xs text-muted-foreground">{hint}</p>
+        </div>
+      </CardContent>
+    </Card>
+  );
 }
 
 async function DashboardContent() {
@@ -132,8 +126,9 @@ async function DashboardContent() {
     );
   }
 
-  const { salon, role, kpis, upcomingAppointments, upcomingTimeOff, topServices } =
-    data;
+  const { salon, role, stats, upcomingAppointments, options } = data;
+  const todayKey = getLocalDateKey(new Date(), salon.timezone);
+  const firstName = displayName.split(" ")[0] ?? displayName;
 
   return (
     <DashboardShell
@@ -146,86 +141,42 @@ async function DashboardContent() {
       userEmail={data.user.email}
     >
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
-        {/* 4 KPI essenziali */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">
-                Appuntamenti oggi
-              </CardTitle>
-              <CalendarDays className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold tabular-nums">
-                {kpis.todayAppointmentsCount}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                {kpis.todayConfirmedCount} confermati / completati
-              </p>
-            </CardContent>
-          </Card>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h1 className="font-heading text-2xl font-semibold tracking-tight">
+              Ciao, {firstName}
+            </h1>
+            <p className="text-sm text-muted-foreground">
+              Ecco i prossimi appuntamenti e le azioni rapide di {salon.name}.
+            </p>
+          </div>
 
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">
-                Valore stimato oggi
-              </CardTitle>
-              <Euro className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold tabular-nums">
-                {formatCurrency(kpis.todayEstimatedRevenue)}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Esclusi annullati e assenti
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">
-                Clienti in archivio
-              </CardTitle>
-              <Users className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold tabular-nums">
-                {kpis.totalCustomersCount}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Anagrafica attiva del salone
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between pb-2">
-              <CardTitle className="text-sm font-medium">
-                Servizi attivi
-              </CardTitle>
-              <Sparkles className="size-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold tabular-nums">
-                {kpis.activeServicesCount}
-              </div>
-              <p className="text-xs text-muted-foreground">
-                Trattamenti disponibili a listino
-              </p>
-            </CardContent>
-          </Card>
+          <DashboardQuickActions
+            customers={options.customers}
+            services={options.services}
+            staff={options.staff}
+            dateKey={todayKey}
+            timeZone={salon.timezone}
+          />
         </div>
 
-        {/* Area principale a 2 colonne */}
-        <div className="grid gap-6 lg:grid-cols-3">
-          {/* Prossimi appuntamenti */}
-          <Card className="min-w-0 lg:col-span-2">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+          <Card className="min-w-0">
             <CardHeader>
-              <CardTitle className="text-base">Prossimi appuntamenti</CardTitle>
-              <CardDescription>
-                Agenda di oggi e dei prossimi 14 giorni in ordine cronologico.
-              </CardDescription>
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <CardTitle>Prossimi appuntamenti</CardTitle>
+                  <CardDescription>
+                    Agenda di oggi e dei prossimi 14 giorni.
+                  </CardDescription>
+                </div>
+                <Link
+                  href="/dashboard/appointments"
+                  className="shrink-0 text-xs font-medium text-muted-foreground hover:text-foreground"
+                >
+                  Apri agenda →
+                </Link>
+              </div>
             </CardHeader>
             <CardContent>
               {upcomingAppointments.length === 0 ? (
@@ -247,17 +198,16 @@ async function DashboardContent() {
                   </TableHeader>
                   <TableBody>
                     {upcomingAppointments.map((appointment) => {
-                      const { dayLabel, timeRange } = formatDayAndTime(
-                        appointment.startsAt,
-                        appointment.endsAt,
+                      const dayKey = getLocalDateKey(
+                        new Date(appointment.startsAt),
                         salon.timezone
                       );
                       const servicesSummary =
                         appointment.services
-                          .map((s) =>
-                            s.quantity > 1
-                              ? `${s.serviceName} ×${s.quantity}`
-                              : s.serviceName
+                          .map((service) =>
+                            service.quantity > 1
+                              ? `${service.serviceName} ×${service.quantity}`
+                              : service.serviceName
                           )
                           .join(", ") || "—";
 
@@ -265,10 +215,14 @@ async function DashboardContent() {
                         <TableRow key={appointment.id}>
                           <TableCell className="whitespace-nowrap">
                             <div className="font-medium capitalize">
-                              {dayLabel}
+                              {formatDateKey(dayKey, undefined, salon.timezone)}
                             </div>
                             <div className="text-xs text-muted-foreground">
-                              {timeRange}
+                              {formatAppointmentRange(
+                                appointment.startsAt,
+                                appointment.endsAt,
+                                salon.timezone
+                              )}
                             </div>
                           </TableCell>
                           <TableCell>
@@ -297,92 +251,26 @@ async function DashboardContent() {
             </CardContent>
           </Card>
 
-          {/* Colonna destra: Servizi richiesti & Assenze */}
-          <div className="flex min-w-0 flex-col gap-6">
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base">
-                    Servizi più richiesti
-                  </CardTitle>
-                  <TrendingUp className="size-4 text-muted-foreground" />
-                </div>
-                <CardDescription>
-                  Basato sugli appuntamenti registrati.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {topServices.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Nessun dato sui servizi disponibile.
-                  </p>
-                ) : (
-                  <ul className="space-y-3">
-                    {topServices.map((service) => (
-                      <li
-                        key={service.name}
-                        className="flex items-center justify-between gap-2 text-sm"
-                      >
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{service.name}</p>
-                          <p className="text-xs text-muted-foreground">
-                            {service.bookingsCount}{" "}
-                            {service.bookingsCount === 1
-                              ? "prenotazione"
-                              : "prenotazioni"}
-                          </p>
-                        </div>
-                        <span className="shrink-0 font-medium tabular-nums">
-                          {formatCurrency(service.totalRevenue)}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-3">
-                <div className="flex items-center justify-between">
-                  <CardTitle className="text-base">
-                    Prossime assenze e ferie
-                  </CardTitle>
-                  <CalendarClock className="size-4 text-muted-foreground" />
-                </div>
-                <CardDescription>
-                  Periodi di indisponibilità programmati.
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {upcomingTimeOff.length === 0 ? (
-                  <p className="text-sm text-muted-foreground">
-                    Nessuna assenza o chiusura programmata.
-                  </p>
-                ) : (
-                  <ul className="space-y-3">
-                    {upcomingTimeOff.map((item) => (
-                      <li
-                        key={item.id}
-                        className="flex flex-col gap-0.5 rounded-lg border bg-muted/40 px-3 py-2 text-sm"
-                      >
-                        <span className="font-medium">
-                          {formatDateRange(
-                            item.startsAt,
-                            item.endsAt,
-                            salon.timezone
-                          )}
-                        </span>
-                        <span className="text-xs text-muted-foreground">
-                          {item.reason ?? "Assenza programmata"}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </CardContent>
-            </Card>
-          </div>
+          <aside className="flex flex-col gap-4">
+            <StatCard
+              icon={CalendarDays}
+              label="Appuntamenti oggi"
+              value={String(stats.todayAppointmentsCount)}
+              hint={`${stats.todayConfirmedCount} confermati o completati`}
+            />
+            <StatCard
+              icon={Clock}
+              label="Chiusura salone"
+              value={stats.closingTime}
+              hint={formatCountdown(stats.minutesUntilClosing)}
+            />
+            <StatCard
+              icon={Euro}
+              label="Incassi previsti oggi"
+              value={formatCurrency(stats.todayEstimatedRevenue)}
+              hint="Esclusi annullati e assenti"
+            />
+          </aside>
         </div>
       </div>
     </DashboardShell>
@@ -392,16 +280,14 @@ async function DashboardContent() {
 function DashboardFallback() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-6">
-      <Skeleton className="h-8 w-64" />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-xl" />
-        <Skeleton className="h-28 w-full rounded-xl" />
-      </div>
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Skeleton className="h-80 w-full rounded-xl lg:col-span-2" />
-        <Skeleton className="h-80 w-full rounded-xl" />
+      <Skeleton className="h-10 w-64" />
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_300px]">
+        <Skeleton className="h-96 w-full rounded-xl" />
+        <div className="flex flex-col gap-4">
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-xl" />
+          <Skeleton className="h-24 w-full rounded-xl" />
+        </div>
       </div>
     </div>
   );

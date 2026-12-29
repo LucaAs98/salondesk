@@ -21,6 +21,10 @@ import { APPOINTMENT_STATUSES, STATUS_LABELS } from "@/lib/appointments/validati
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/searchable-select";
 
 interface AppointmentsWorkspaceProps {
   appointments: AgendaAppointment[];
@@ -43,8 +47,9 @@ interface AppointmentsWorkspaceProps {
   statusFilter: string;
 }
 
-const selectClassName =
-  "h-8 max-w-[180px] rounded-lg border border-input bg-background px-2 text-xs outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/50";
+const statusFilterOptions: SearchableSelectOption[] = APPOINTMENT_STATUSES.map(
+  (status) => ({ value: status, label: STATUS_LABELS[status] })
+);
 
 function buildHref(date: string, view: AgendaView, staff: string, status: string): string {
   const params = new URLSearchParams({ date, view });
@@ -106,6 +111,10 @@ export function AppointmentsWorkspace({
 
   const hasFilters = Boolean(staffFilter || statusFilter);
   const selectedDate = parseISO(dateKey);
+  const staffOptions: SearchableSelectOption[] = staff.map((member) => ({
+    value: member.id,
+    label: member.label,
+  }));
 
   return (
     <div className="space-y-3">
@@ -185,30 +194,28 @@ export function AppointmentsWorkspace({
             </span>
 
             <label className="sr-only" htmlFor="ws-staff">Operatore</label>
-            <select
+            <SearchableSelect
               id="ws-staff"
-              value={staffFilter}
-              onChange={(e) => onFilterChange({ staff: e.target.value })}
-              className={selectClassName}
-            >
-              <option value="">Tutti gli operatori</option>
-              {staff.map((member) => (
-                <option key={member.id} value={member.id}>{member.label}</option>
-              ))}
-            </select>
+              size="sm"
+              options={staffOptions}
+              value={staffFilter || null}
+              onValueChange={(value) => onFilterChange({ staff: value ?? "" })}
+              placeholder="Tutti gli operatori"
+              emptyMessage="Nessun operatore trovato"
+              className="w-40"
+            />
 
             <label className="sr-only" htmlFor="ws-status">Stato</label>
-            <select
+            <SearchableSelect
               id="ws-status"
-              value={statusFilter}
-              onChange={(e) => onFilterChange({ status: e.target.value })}
-              className={selectClassName}
-            >
-              <option value="">Tutti gli stati</option>
-              {APPOINTMENT_STATUSES.map((value) => (
-                <option key={value} value={value}>{STATUS_LABELS[value]}</option>
-              ))}
-            </select>
+              size="sm"
+              options={statusFilterOptions}
+              value={statusFilter || null}
+              onValueChange={(value) => onFilterChange({ status: value ?? "" })}
+              placeholder="Tutti gli stati"
+              emptyMessage="Nessuno stato trovato"
+              className="w-36"
+            />
 
             {hasFilters ? (
               <button

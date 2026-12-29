@@ -13,7 +13,7 @@ export interface SalonContext {
   membershipId: string;
 }
 
-function getMetadataFullName(value: unknown): string | null {
+function getFullName(value: unknown): string | null {
   if (typeof value !== "string") {
     return null;
   }
@@ -34,7 +34,7 @@ export async function getSalonContext(): Promise<SalonContext | null> {
 
   const { data: membership, error: membershipError } = await supabase
     .from("memberships")
-    .select("id, role, salon:salons(id, name, timezone)")
+    .select("id, role, full_name, salon:salons(id, name, timezone)")
     .eq("user_id", user.id)
     .eq("is_active", true)
     .order("created_at", { ascending: true })
@@ -54,7 +54,9 @@ export async function getSalonContext(): Promise<SalonContext | null> {
   return {
     userId: user.id,
     userEmail: user.email ?? null,
-    fullName: getMetadataFullName(user.user_metadata?.full_name),
+    fullName:
+      getFullName(user.user_metadata?.full_name) ??
+      getFullName(membership.full_name),
     salonId: salon.id,
     salonName: salon.name,
     timezone: salon.timezone || DEFAULT_TIMEZONE,

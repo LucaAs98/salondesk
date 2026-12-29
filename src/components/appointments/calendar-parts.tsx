@@ -238,7 +238,7 @@ export function CalendarStaffLabel({
 }) {
   return (
     <span className={cn("truncate", className)} title={label}>
-      {shortStaffLabel(label)}
+      {label}
     </span>
   );
 }

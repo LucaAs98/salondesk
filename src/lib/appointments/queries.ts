@@ -70,6 +70,81 @@ export interface AgendaFilters {
   status?: string;
 }
 
+export interface AgendaOptions {
+  staff: AgendaStaff[];
+  customers: AgendaCustomerOption[];
+  services: AgendaServiceOption[];
+}
+
+/** Opzioni dei form (operatori, clienti, servizi), condivise tra agenda e dashboard. */
+export async function getAgendaOptions({
+  salonId,
+  userId,
+  displayName,
+}: {
+  salonId: string;
+  userId: string;
+  displayName: string;
+}): Promise<AgendaOptions> {
+  const supabase = await createClient();
+
+  const [staffRes, customersRes, servicesRes] = await Promise.all([
+    supabase
+      .from("memberships")
+      .select("id, user_id, role, is_active, full_name")
+      .eq("salon_id", salonId)
+      .eq("is_active", true)
+      .order("created_at", { ascending: true }),
+    supabase
+      .from("customers")
+      .select("id, first_name, last_name, phone")
+      .eq("salon_id", salonId)
+      .order("first_name", { ascending: true }),
+    supabase
+      .from("services")
+      .select("id, name, price, duration_minutes")
+      .eq("salon_id", salonId)
+      .eq("is_active", true)
+      .order("name", { ascending: true }),
+  ]);
+
+  const staff: AgendaStaff[] = (staffRes.data ?? []).map((row) => {
+    const fullName =
+      typeof row.full_name === "string" && row.full_name.trim().length > 0
+        ? row.full_name.trim()
+        : null;
+
+    return {
+      id: row.id,
+      role: row.role,
+      isCurrentUser: row.user_id === userId,
+      label:
+        row.user_id === userId
+          ? `${displayName} (tu)`
+          : fullName ?? `Collaboratore ${row.id.slice(0, 8)}`,
+    };
+  });
+
+  const customers: AgendaCustomerOption[] = (customersRes.data ?? []).map(
+    (row) => ({
+      id: row.id,
+      label: buildCustomerName(row),
+      phone: row.phone,
+    })
+  );
+
+  const services: AgendaServiceOption[] = (servicesRes.data ?? []).map(
+    (row) => ({
+      id: row.id,
+      name: row.name,
+      price: Number(row.price),
+      durationMinutes: row.duration_minutes,
+    })
+  );
+
+  return { staff, customers, services };
+}
+
 function asArray<T>(value: T | T[] | null | undefined): T[] {
   if (Array.isArray(value)) {
     return value;
@@ -77,7 +152,7 @@ function asArray<T>(value: T | T[] | null | undefined): T[] {
   return value ? [value] : [];
 }
 
-function buildCustomerName(customer: {
+export function buildCustomerName(customer: {
   first_name?: string | null;
   last_name?: string | null;
 } | null): string {
@@ -97,42 +172,31 @@ export async function getAgendaData(
 ): Promise<AgendaData> {
   const supabase = await createClient();
 
-  const [appointmentsRes, timeOffRes, staffRes, customersRes, servicesRes] =
-    await Promise.all([
-      supabase
-        .from("appointments")
-        .select(
-          "id, starts_at, ends_at, status, notes, staff_id, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)"
-        )
-        .eq("salon_id", context.salonId)
-        .gte("starts_at", window.startIso)
-        .lte("starts_at", window.endIso)
-        .order("starts_at", { ascending: true }),
-      supabase
-        .from("time_off")
-        .select("id, membership_id, starts_at, ends_at, reason")
-        .eq("salon_id", context.salonId)
-        .gte("starts_at", window.startIso)
-        .lte("starts_at", window.endIso)
-        .order("starts_at", { ascending: true }),
-      supabase
-        .from("memberships")
-        .select("id, user_id, role, is_active")
-        .eq("salon_id", context.salonId)
-        .eq("is_active", true)
-        .order("created_at", { ascending: true }),
-      supabase
-        .from("customers")
-        .select("id, first_name, last_name, phone")
-        .eq("salon_id", context.salonId)
-        .order("first_name", { ascending: true }),
-      supabase
-        .from("services")
-        .select("id, name, price, duration_minutes")
-        .eq("salon_id", context.salonId)
-        .eq("is_active", true)
-        .order("name", { ascending: true }),
-    ]);
+  const displayName = context.fullName ?? context.userEmail ?? "Tu";
+
+  const [appointmentsRes, timeOffRes, options] = await Promise.all([
+    supabase
+      .from("appointments")
+      .select(
+        "id, starts_at, ends_at, status, notes, staff_id, customer:customers(first_name, last_name, phone), appointment_services(service_name, unit_price, duration_minutes, quantity)"
+      )
+      .eq("salon_id", context.salonId)
+      .gte("starts_at", window.startIso)
+      .lte("starts_at", window.endIso)
+      .order("starts_at", { ascending: true }),
+    supabase
+      .from("time_off")
+      .select("id, membership_id, starts_at, ends_at, reason")
+      .eq("salon_id", context.salonId)
+      .gte("starts_at", window.startIso)
+      .lte("starts_at", window.endIso)
+      .order("starts_at", { ascending: true }),
+    getAgendaOptions({
+      salonId: context.salonId,
+      userId: context.userId,
+      displayName,
+    }),
+  ]);
 
   const rawAppointments = appointmentsRes.data ?? [];
   const todayKey = getLocalDateKey(new Date(), context.timezone);
@@ -188,36 +252,12 @@ export async function getAgendaData(
     reason: row.reason,
   }));
 
-  const displayName = context.fullName ?? context.userEmail ?? "Tu";
-
-  const staff: AgendaStaff[] = (staffRes.data ?? []).map((row) => ({
-    id: row.id,
-    role: row.role,
-    isCurrentUser: row.user_id === context.userId,
-    label:
-      row.user_id === context.userId
-        ? `${displayName} (tu)`
-        : `Collaboratore ${row.id.slice(0, 8)}`,
-  }));
-
-  const customers: AgendaCustomerOption[] = (customersRes.data ?? []).map(
-    (row) => ({
-      id: row.id,
-      label: buildCustomerName(row),
-      phone: row.phone,
-    })
-  );
-
-  const services: AgendaServiceOption[] = (servicesRes.data ?? []).map(
-    (row) => ({
-      id: row.id,
-      name: row.name,
-      price: Number(row.price),
-      durationMinutes: row.duration_minutes,
-    })
-  );
-
-  return { appointments, timeOff, staff, customers, services, todayKey };
+  return {
+    appointments,
+    timeOff,
+    ...options,
+    todayKey,
+  };
 }
 
 

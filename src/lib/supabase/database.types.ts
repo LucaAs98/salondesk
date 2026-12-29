@@ -173,6 +173,7 @@ export type Database = {
       memberships: {
         Row: {
           created_at: string
+          full_name: string | null
           id: string
           is_active: boolean
           role: Database["public"]["Enums"]["membership_role"]
@@ -183,6 +184,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           created_at?: string
+          full_name?: string | null
           id?: string
           is_active?: boolean
           role?: Database["public"]["Enums"]["membership_role"]
@@ -192,6 +194,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          full_name?: string | null
           id?: string
           is_active?: boolean
           role?: Database["public"]["Enums"]["membership_role"]

@@ -23,6 +23,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
+  SearchableSelect,
+  type SearchableSelectOption,
+} from "@/components/ui/searchable-select";
+import {
   Sheet,
   SheetClose,
   SheetContent,
@@ -45,8 +49,11 @@ interface Props {
   timeZone: string;
 }
 
-const selectClassName =
-  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50";
+const createStatusOptions: SearchableSelectOption[] =
+  CREATABLE_APPOINTMENT_STATUSES.map((status) => ({
+    value: status,
+    label: STATUS_LABELS[status],
+  }));
 
 export function AppointmentEditorDialog({
   open,
@@ -92,6 +99,22 @@ export function AppointmentEditorDialog({
     ? getLocalTimeValue(new Date(appointment.startsAt), timeZone)
     : "09:00";
   const initialStaff = isEdit ? appointment.staffId ?? "" : defaultStaffId ?? "";
+
+  const staffOptions: SearchableSelectOption[] = staff.map((member) => ({
+    value: member.id,
+    label: member.label,
+  }));
+  const customerOptions: SearchableSelectOption[] = customers.map((customer) => ({
+    value: customer.id,
+    label: customer.label,
+    description: customer.phone ?? undefined,
+    keywords: customer.phone ? [customer.phone] : undefined,
+  }));
+  const serviceOptions: SearchableSelectOption[] = services.map((service) => ({
+    value: service.id,
+    label: service.name,
+    description: `${service.durationMinutes} min · ${formatCurrency(service.price)}`,
+  }));
 
   return (
     <Sheet
@@ -149,12 +172,15 @@ export function AppointmentEditorDialog({
 
           <div className="space-y-1.5">
             <Label htmlFor="appt-staff">Operatore</Label>
-            <select id="appt-staff" name="staffId" defaultValue={initialStaff} required disabled={isPending} className={selectClassName}>
-              <option value="">Seleziona</option>
-              {staff.map((member) => (
-                <option key={member.id} value={member.id}>{member.label}</option>
-              ))}
-            </select>
+            <SearchableSelect
+              id="appt-staff"
+              name="staffId"
+              options={staffOptions}
+              defaultValue={initialStaff || null}
+              placeholder="Cerca operatore..."
+              emptyMessage="Nessun operatore trovato"
+              disabled={isPending}
+            />
             {state.fieldErrors?.staffId ? <p className="text-xs text-destructive">{state.fieldErrors.staffId}</p> : null}
           </div>
 
@@ -162,62 +188,44 @@ export function AppointmentEditorDialog({
             <>
               <div className="space-y-1.5">
                 <Label htmlFor="appt-customer">Cliente</Label>
-                <select id="appt-customer" name="customerId" required disabled={isPending} className={selectClassName}>
-                  <option value="">Seleziona cliente</option>
-                  {customers.map((customer) => (
-                    <option key={customer.id} value={customer.id}>
-                      {customer.label}{customer.phone ? ` · ${customer.phone}` : ""}
-                    </option>
-                  ))}
-                </select>
+                <SearchableSelect
+                  id="appt-customer"
+                  name="customerId"
+                  options={customerOptions}
+                  placeholder="Cerca per nome o telefono..."
+                  emptyMessage="Nessun cliente trovato"
+                  disabled={isPending}
+                />
                 {state.fieldErrors?.customerId ? <p className="text-xs text-destructive">{state.fieldErrors.customerId}</p> : null}
               </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="appt-status">Stato</Label>
-                <select
+                <SearchableSelect
                   id="appt-status"
                   name="status"
+                  options={createStatusOptions}
                   defaultValue={CREATABLE_APPOINTMENT_STATUSES[0]}
                   disabled={isPending}
-                  className={selectClassName}
-                >
-                  {CREATABLE_APPOINTMENT_STATUSES.map((status) => (
-                    <option key={status} value={status}>
-                      {STATUS_LABELS[status]}
-                    </option>
-                  ))}
-                </select>
+                />
               </div>
 
-              <fieldset className="space-y-2">
-                <legend className="text-sm font-medium">Servizi</legend>
-                <div className="max-h-44 space-y-1 overflow-y-auto rounded-lg border bg-muted/20 p-2">
-                  {services.map((service) => (
-                    <label key={service.id} className="flex cursor-pointer items-start gap-2 rounded-md px-1.5 py-1.5 text-sm hover:bg-muted">
-                      <input
-                        type="checkbox"
-                        name="serviceIds"
-                        value={service.id}
-                        checked={selectedServices.includes(service.id)}
-                        disabled={isPending}
-                        onChange={(event) => {
-                          setSelectedServices((current) =>
-                            event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id)
-                          );
-                        }}
-                        className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate font-medium">{service.name}</span>
-                        <span className="block text-xs text-muted-foreground">{service.durationMinutes} min · {formatCurrency(service.price)}</span>
-                      </span>
-                    </label>
-                  ))}
-                </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="appt-services">Servizi</Label>
+                <SearchableSelect
+                  multiple
+                  id="appt-services"
+                  name="serviceIds"
+                  options={serviceOptions}
+                  value={selectedServices}
+                  onValueChange={setSelectedServices}
+                  placeholder="Cerca e seleziona servizi..."
+                  emptyMessage="Nessun servizio trovato"
+                  disabled={isPending}
+                />
                 {state.fieldErrors?.serviceIds ? <p className="text-xs text-destructive">{state.fieldErrors.serviceIds}</p> : null}
                 {selected.length > 0 ? <p className="text-xs text-muted-foreground">Totale: {totalDuration} min · {formatCurrency(totalPrice)}</p> : null}
-              </fieldset>
+              </div>
 
               <div className="space-y-1.5">
                 <Label htmlFor="appt-notes">Note</Label>

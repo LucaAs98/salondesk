@@ -20,8 +20,25 @@ npx supabase db reset       # applica migration + seed (supabase/seed.sql)
 npm run dev                 # avvia l'app su http://localhost:3000
 ```
 
-La configurazione locale è in `supabase/config.jsonc`. La migration è in `supabase/migrations/`
-(attualmente 1 sola: `20261216224917_initial_schema.sql`, allineata al remote).
+La configurazione locale è in `supabase/config.jsonc`. Le migration sono in `supabase/migrations/`
+(`20261216224917_initial_schema.sql` e `20261229120000_membership_full_name.sql`).
+
+### Dati demo (locale e remoto)
+`supabase/seed.sql` crea il salone demo **Atelier Brera Barber & Hair** con 30 clienti, 9 servizi,
+3 operatori con nomi realistici, orari settimanali, assenze e un calendario fitto (~350
+appuntamenti tra -14 e +21 giorni, generati solo nei giorni/orari di apertura e senza
+sovrapposizioni). Il seed ricrea da zero solo il salone demo (id `...0001`): eventuali dati creati
+a mano su quel salone vengono sostituiti.
+
+- **Locale**: `npm run seed` (equivale a `npx supabase db query -f supabase/seed.sql`). Non tocca
+  gli utenti Auth: usa gli utenti esistenti e, se manca, imposta il loro `full_name` nei metadata.
+  Dopo `npx supabase db reset` registra almeno un utente locale e poi esegui `npm run seed`.
+- **Remoto**: prima applica la migration con `npx supabase db push`, poi esegui
+  `npx supabase db query --remote --yes -f supabase/seed.sql` (servono almeno un utente Auth e il
+  progetto Supabase raggiungibile). Il seed non crea utenti Auth.
+- I nomi degli operatori sono salvati in `memberships.full_name`, così sono visibili a tutti i
+  membri del salone; il nome dell'utente loggato usa `user_metadata.full_name` con fallback sulla
+  membership.
 
 ### Produzione / Vercel
 1. Su Vercel > Project > Settings > Environment Variables imposta:
@@ -34,7 +51,7 @@ La configurazione locale è in `supabase/config.jsonc`. La migration è in `supa
 
 ### Schema/migrazioni
 - Schema versionato in `supabase/migrations/` (fonte di verità).
-- Remote già allineato (stessa migration). Per verificare: `npx supabase migration list --linked`.
+- Per verificare l'allineamento locale/remoto: `npx supabase migration list --remote`.
 - Per applicare nuove migration al remote: `npx supabase db push` (da fare con attenzione).
 
 ### Nota importante
@@ -71,5 +88,5 @@ I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 - [x] Env vars Vercel: solo `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (da `.env.remote`).
 - [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
 - [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
-- [x] Migration allineate tra locale e remote (`npx supabase migration list --linked`).
+- [ ] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push`).
 - [ ] Funzionalità ancora fuori dall'MVP demo (es. gestione servizi/clienti, multi-salone, onboarding): da valutare prima della pubblicazione "completa".
