@@ -5,9 +5,7 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarX, Loader2, Plus, Pencil, Save, Trash2, Settings, CalendarDays } from "lucide-react";
 import { AuthAlert } from "@/components/auth/auth-alert";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import {
@@ -65,12 +63,8 @@ function ClosureDialog({
   const startTime = closure ? getLocalTimeValue(new Date(closure.startsAt), timezone) : "00:00";
   const endTime = closure ? getLocalTimeValue(new Date(closure.endsAt), timezone) : "23:59";
   const initialAllDay = closure ? startTime === "00:00" && endTime === "23:59" : true;
-  const initialRecurring = closure?.isRecurring ?? false;
-  const initialRecurrenceRule = closure?.recurrenceRule ?? "";
 
   const [allDay, setAllDay] = React.useState(initialAllDay);
-  const [isRecurring, setIsRecurring] = React.useState(initialRecurring);
-  const [recurrenceRule, setRecurrenceRule] = React.useState(initialRecurrenceRule);
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -206,39 +200,6 @@ function ClosureDialog({
                   />
                   <FieldError message={state.fieldErrors?.endTime} />
                 </div>
-              </div>
-            ) : null}
-
-            <div className="flex items-center justify-between gap-3 rounded-lg border p-3">
-              <div className="space-y-0.5">
-                <Label htmlFor="closure-recurring">Chiusura ricorrente</Label>
-                <p className="text-xs text-muted-foreground">
-                  Usa regole rrule (es. FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25 per Natale).
-                </p>
-              </div>
-              <input type="hidden" name="isRecurring" value={isRecurring ? "true" : "false"} />
-              <Switch
-                id="closure-recurring"
-                checked={isRecurring}
-                onCheckedChange={(checked) => setIsRecurring(checked)}
-                disabled={isPending}
-              />
-            </div>
-
-            {isRecurring ? (
-              <div className="space-y-1.5">
-                <Label htmlFor="closure-recurrence-rule">Regola di ricorrenza (rrule)</Label>
-                <Input
-                  id="closure-recurrence-rule"
-                  name="recurrenceRule"
-                  placeholder="FREQ=YEARLY;BYMONTH=12;BYMONTHDAY=25"
-                  defaultValue={recurrenceRule}
-                  required
-                  disabled={isPending}
-                  className={inputClassName}
-                  onChange={(e) => setRecurrenceRule(e.target.value)}
-                />
-                <FieldError message={state.fieldErrors?.recurrenceRule} />
               </div>
             ) : null}
 
@@ -402,14 +363,15 @@ export function SalonSettings({
 
       <div className="min-h-0 flex-1 overflow-auto overscroll-contain">
         {tab === "salon" ? (
-          <Card>
-            <CardHeader>
-              <CardTitle>Dati del salone</CardTitle>
-              <CardDescription>
-                Queste informazioni sono mostrate nella sidebar e usate nel gestionale.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+          <div className="space-y-4">
+            <div className="rounded-lg border bg-card p-6">
+              <div className="space-y-1.5 mb-6">
+                <h2 className="font-heading text-lg font-semibold">Dati del salone</h2>
+                <p className="text-sm text-muted-foreground">
+                  Queste informazioni sono mostrate nella sidebar e usate nel gestionale.
+                </p>
+              </div>
+
               <form onSubmit={handleSalonSubmit} className="space-y-4">
                 {salonState.status !== "idle" && salonState.message ? (
                   <AuthAlert
@@ -481,93 +443,90 @@ export function SalonSettings({
                   </Button>
                 </div>
               </form>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         ) : (
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle>Chiusure programmate</CardTitle>
-                <CardDescription>
-                  Gestisci le chiusure del salone (ferie, festività, inventario). Gli appuntamenti
-                  esistenti in queste fasce bloccano la creazione.
-                </CardDescription>
-              </div>
-              <Button size="sm" onClick={() => setCreatingClosure(true)}>
-                <Plus className="size-3.5 mr-1.5" />
-                Nuova chiusura
-              </Button>
-            </CardHeader>
-            <CardContent>
-              {closures.length === 0 ? (
-                <div className="rounded-lg border border-dashed px-4 py-8 text-center">
-                  <CalendarX className="size-8 mx-auto text-muted-foreground" />
-                  <p className="mt-2 text-sm font-medium">Nessuna chiusura programmata</p>
-                  <p className="text-xs text-muted-foreground">
-                    Il salone è sempre aperto secondo gli orari dei dipendenti.
+          <div className="space-y-4">
+            <div className="rounded-lg border bg-card">
+              <div className="flex flex-row items-center justify-between p-4 border-b">
+                <div>
+                  <h2 className="font-heading text-lg font-semibold">Chiusure programmate</h2>
+                  <p className="text-sm text-muted-foreground">
+                    Gestisci le chiusure del salone (ferie, festività, inventario). Gli appuntamenti
+                    esistenti in queste fasce bloccano la creazione.
                   </p>
                 </div>
-              ) : (
-                <div className="divide-y">
-                  {closures.map((closure) => (
-                    <div
-                      key={closure.id}
-                      className="flex items-center justify-between gap-3 px-3 py-3"
-                    >
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{closure.name}</p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {new Date(closure.startsAt).toLocaleString("it-IT", {
-                            timeZone: timezone,
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}{" "}
-                          –{" "}
-                          {new Date(closure.endsAt).toLocaleString("it-IT", {
-                            timeZone: timezone,
-                            day: "2-digit",
-                            month: "short",
-                            year: "numeric",
-                            hour: "2-digit",
-                            minute: "2-digit",
-                          })}
-                          {closure.isRecurring && (
-                            <Badge variant="secondary" className="ml-2">
-                              Ricorrente
-                            </Badge>
-                          )}
-                        </p>
+                <Button size="sm" onClick={() => setCreatingClosure(true)}>
+                  <Plus className="size-3.5 mr-1.5" />
+                  Nuova chiusura
+                </Button>
+              </div>
+              <div className="p-4">
+                {closures.length === 0 ? (
+                  <div className="rounded-lg border border-dashed px-4 py-8 text-center">
+                    <CalendarX className="size-8 mx-auto text-muted-foreground" />
+                    <p className="mt-2 text-sm font-medium">Nessuna chiusura programmata</p>
+                    <p className="text-xs text-muted-foreground">
+                      Il salone è sempre aperto secondo gli orari dei dipendenti.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="divide-y">
+                    {closures.map((closure) => (
+                      <div
+                        key={closure.id}
+                        className="flex items-center justify-between gap-3 px-3 py-3"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <p className="truncate font-medium">{closure.name}</p>
+                          <p className="truncate text-xs text-muted-foreground">
+                            {new Date(closure.startsAt).toLocaleString("it-IT", {
+                              timeZone: timezone,
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}{" "}
+                            –{" "}
+                            {new Date(closure.endsAt).toLocaleString("it-IT", {
+                              timeZone: timezone,
+                              day: "2-digit",
+                              month: "short",
+                              year: "numeric",
+                              hour: "2-digit",
+                              minute: "2-digit",
+                            })}
+                          </p>
+                        </div>
+                        <div className="flex shrink-0 items-center gap-1.5">
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => setEditingClosure(closure)}
+                            aria-label={`Modifica ${closure.name}`}
+                          >
+                            <Pencil className="size-3.5" />
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
+                            onClick={() => setDeletingClosure(closure)}
+                            aria-label={`Elimina ${closure.name}`}
+                          >
+                            <Trash2 className="size-3.5" />
+                          </Button>
+                        </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          onClick={() => setEditingClosure(closure)}
-                          aria-label={`Modifica ${closure.name}`}
-                        >
-                          <Pencil className="size-3.5" />
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon-sm"
-                          className="text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/20"
-                          onClick={() => setDeletingClosure(closure)}
-                          aria-label={`Elimina ${closure.name}`}
-                        >
-                          <Trash2 className="size-3.5" />
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
         )}
       </div>
 
