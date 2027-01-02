@@ -12,7 +12,8 @@ Con la crescita del gestionale serve conservare la traccia storica di ci√≤ che √
 ## Decisione
 
 1. **Colonna `deleted_at`** (`timestamptz`, nullable) su `customers`, `services`, `salons` e
-   `memberships` (migration `20270102140000_soft_delete.sql`).
+   `memberships` (migration `20270102140000_soft_delete.sql`) e su `time_off` (migration
+   `20270102160000_time_off_soft_delete.sql`, aggiunta con la sezione Dipendenti).
 2. **Eliminazione logica dalle azioni applicative**:
    - clienti: `deleted_at = now()`;
    - servizi: `deleted_at = now()` e `is_active = false`;
@@ -36,8 +37,10 @@ Con la crescita del gestionale serve conservare la traccia storica di ci√≤ che √
   o una UI di ripristino (fuori da questa fase).
 - Il seed locale continua a ricreare il salone demo con cancellazioni fisiche limitate al solo
   salone demo.
-- Le tabelle `appointments`, `time_off` e `staff_schedules` non sono state toccate: non rientrano
-  in questa fase di soft delete.
+- `time_off` √® stata aggiunta in un secondo momento (sezione Dipendenti): le assenze eliminate sono
+  marcate con `deleted_at` e ignorate da agenda, controlli di sovrapposizione e liste. Restano
+  invece fisiche le cancellazioni di `staff_schedules`, che sono un semplice ricambio delle fasce
+  orarie settimanali, e degli `appointments`, che hanno una gestione di stato dedicata.
 
 ## File correlati
 

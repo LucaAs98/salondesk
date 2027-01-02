@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { SalonSettings } from "@/components/salon/salon-settings";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
-import { DEFAULT_TIMEZONE } from "@/lib/config";
 
 export const metadata: Metadata = {
   title: "Salone | SalonDesk",
@@ -30,7 +29,6 @@ async function SalonContent() {
         address: context.salonAddress,
         phone: context.salonPhone,
         email: context.salonEmail,
-        timezone: context.timezone || DEFAULT_TIMEZONE,
       }}
     />
   );

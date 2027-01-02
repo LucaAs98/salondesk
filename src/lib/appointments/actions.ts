@@ -155,6 +155,7 @@ export async function createAppointmentAction(
       .select("id")
       .eq("salon_id", context.salonId)
       .eq("membership_id", staffId)
+      .is("deleted_at", null)
       .lt("starts_at", endsIso)
       .gt("ends_at", startsIso),
   ]);
@@ -350,6 +351,7 @@ export async function updateAppointmentAction(
         .select("id")
         .eq("salon_id", context.salonId)
         .eq("membership_id", staffId)
+        .is("deleted_at", null)
         .lt("starts_at", endsIso)
         .gt("ends_at", startsIso),
     ]);

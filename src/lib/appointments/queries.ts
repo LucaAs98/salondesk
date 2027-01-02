@@ -187,6 +187,7 @@ export async function getAgendaData(
       .from("time_off")
       .select("id, membership_id, starts_at, ends_at, reason")
       .eq("salon_id", context.salonId)
+      .is("deleted_at", null)
       .gte("starts_at", window.startIso)
       .lte("starts_at", window.endIso)
       .order("starts_at", { ascending: true }),

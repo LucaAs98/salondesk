@@ -45,8 +45,11 @@ a mano su quel salone vengono sostituiti.
 - Oltre al salone del seed, i database locale e remoto attuali contengono i saloni **Salone Luca**,
   **Salone Gabry** e **Salone Luca 2** con 15 clienti sardi e 9 servizi ciascuno (dati inseriti
   manualmente, non rigenerati dal seed; UUID deterministici: clienti `c1000001…`/`c2000002…`/
-  `c3000003…`, servizi `51000001…`/`52000002…`/`53000003…`). Un `npx supabase db reset` locale
-  elimina questi saloni e ripristina solo il salone demo del seed.
+  `c3000003…`, servizi `51000001…`/`52000002…`/`53000003…`). Sono presenti anche orari settimanali
+  standard per i membri attivi e appuntamenti demo dal 2 gennaio al 13 marzo 2027 per ciascun salone
+  (1.660 appuntamenti per ambiente: 829 Salone Gabry, 609 Salone Luca, 222 Salone Luca 2). Un
+  `npx supabase db reset` locale elimina questi saloni e ripristina solo il salone demo del seed; gli
+  appuntamenti demo non sono rigenerati dal seed.
 
 ### Stato delle funzionalità
 
@@ -60,7 +63,7 @@ a mano su quel salone vengono sostituiti.
 | Salone               | Implementata | `/dashboard/salon` (solo OWNER/ADMIN): dati del salone attivo (nome, contatti).     |
 | Multi-salone         | Implementata | Selezione salone nella sidebar, salvata nel cookie `salondesk_active_salon`.        |
 | Amministrazione      | Implementata | `/dashboard/admin` solo per super admin: saloni, contatti, membri e ruoli.          |
-| Orari & Assenze      | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                             |
+| Dipendenti           | Implementata | `/dashboard/staff`: orari settimanali e assenze/permessi dei dipendenti.            |
 | Prodotti/Statistiche | Da fare      | Non ancora previste nell'interfaccia.                                               |
 
 ### Multi-salone e selezione del salone
@@ -116,16 +119,42 @@ resterà leggibile nello storico. Dettagli e motivazioni sono nei record di deci
 ### Salone
 
 La pagina `/dashboard/salon` (voce di menu "Salone", visibile solo a `OWNER` e `ADMIN`) permette di
-aggiornare i dati del salone attivo: nome, indirizzo, telefono ed email. Il fuso orario è mostrato
-in sola lettura perché fisso su `Europe/Rome`. La Server Action ricontrolla il ruolo lato server;
-i membri `STAFF` non vedono la voce e vengono rediretti alla dashboard se aprono l'URL.
+aggiornare i dati del salone attivo: nome, indirizzo, telefono ed email. Il fuso orario non è
+mostrato perché fisso su `Europe/Rome` per tutti i saloni. La Server Action ricontrolla il ruolo
+lato server; i membri `STAFF` non vedono la voce e vengono rediretti alla dashboard se aprono
+l'URL.
+
+### Dipendenti, orari e assenze
+
+La pagina `/dashboard/staff` (voce di menu "Dipendenti") gestisce orari e assenze dei membri del
+salone attivo. I dipendenti non si creano da questa pagina: sono le `memberships` del salone,
+assegnate dal super admin nel pannello Amministrazione. Il soft delete di una membership la nasconde
+anche da questa pagina e dagli appuntamenti futuri.
+
+- **Orari**: tabella con tutti i dipendenti attivi e riepilogo dei turni settimanali; lo Sheet di
+  modifica consente più fasce nello stesso giorno (es. 09:00–13:00 e 14:30–19:30) con controllo
+  sovrapposizioni. Le fasce sono salvate in `staff_schedules`.
+- **Assenze e permessi**: elenco ordinato (prossime prima, poi passate) con creazione, modifica ed
+  eliminazione; ogni assenza può essere di giornata intera oppure di ore parziali su una o più
+  giornate. Le assenze sono salvate in `time_off` e vengono considerate dal controllo
+  sovrapposizioni/servizi dell'agenda. Il motivo è facoltativo.
+- **Ruoli**: `OWNER` e `ADMIN` possono modificare orari e assenze. I membri `STAFF` vedono in sola
+  lettura gli orari e le assenze di tutti i colleghi, con il proprio profilo in primo piano ("Tu").
+  Le policy RLS (`20270102150000_staff_management_rls.sql`) consentono scrittura solo a
+  `OWNER`/`ADMIN` e lettura a tutti i membri del salone.
+- **Nessun calcolo automatico di maturati/ferie**: il MVP registra solo le assenze inserite
+  manualmente dall'admin; eventuali saldi contrattuali sono gestiti in altro software.
+
+Dettagli e motivazioni in
+[`docs/decisioni/2027-01-02-dipendenti.md`](decisioni/2027-01-02-dipendenti.md).
 
 ### Eliminazione logica (soft delete)
 
-Tutti i dati con storico (`customers`, `services`, `salons`, `memberships`) non vengono più
-cancellati fisicamente: la migration `20270102140000_soft_delete.sql` aggiunge `deleted_at` e le
-query/azioni applicative filtrano `deleted_at IS NULL`. Gli helper RLS (`is_salon_member`,
-`has_salon_role`, `can_manage_membership`) ignorano membership e saloni eliminati.
+Tutti i dati con storico (`customers`, `services`, `salons`, `memberships`, `time_off`) non vengono
+più cancellati fisicamente: le migration `20270102140000_soft_delete.sql` e
+`20270102160000_time_off_soft_delete.sql` aggiungono `deleted_at` e le query/azioni applicative
+filtrano `deleted_at IS NULL`. Gli helper RLS (`is_salon_member`, `has_salon_role`,
+`can_manage_membership`) ignorano membership e saloni eliminati.
 
 - Clienti e servizi eliminati spariscono dalle rispettive liste e non sono più selezionabili nei
   nuovi appuntamenti; gli appuntamenti storici restano collegati (snapshot in
@@ -134,6 +163,8 @@ query/azioni applicative filtrano `deleted_at IS NULL`. Gli helper RLS (`is_salo
   dal pannello admin (l'upsert azzera `deleted_at`).
 - `admin_delete_salon` esegue una disattivazione logica di salone, membership, servizi e clienti
   collegati; appuntamenti e storico restano nel database per audit/ripristino.
+- Le assenze (`time_off`) eliminate dalla sezione Dipendenti vengono marcate con `deleted_at`:
+  spariscono dall'elenco e non bloccano più la disponibilità, ma restano a DB.
 - Gli appuntamenti non sono stati modificati: restano cancellabili solo dove previsto.
 
 ### Slug, fuso orario e contatti del salone

@@ -107,10 +107,10 @@ const NAV_ITEMS = [
     ready: true,
   },
   {
-    title: "Orari & Assenze",
-    href: "/dashboard/schedules",
+    title: "Dipendenti",
+    href: "/dashboard/staff",
     icon: Clock,
-    ready: false,
+    ready: true,
   },
   {
     title: "Salone",

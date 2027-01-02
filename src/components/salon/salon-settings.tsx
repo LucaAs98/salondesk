@@ -33,7 +33,6 @@ export function SalonSettings({
     address: string | null;
     phone: string | null;
     email: string | null;
-    timezone: string;
   };
 }) {
   const router = useRouter();
@@ -134,20 +133,6 @@ export function SalonSettings({
                   />
                   <FieldError message={state.fieldErrors?.email} />
                 </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="salon-settings-timezone">Fuso orario</Label>
-                <Input
-                  id="salon-settings-timezone"
-                  value={salon.timezone}
-                  disabled
-                  readOnly
-                  className={inputClassName}
-                />
-                <p className="text-xs text-muted-foreground">
-                  Il fuso orario è fisso su Europe/Rome per tutti i saloni.
-                </p>
               </div>
 
               <div className="flex justify-end border-t pt-4">

@@ -173,14 +173,14 @@ isOneToOne: false
                   ]
                 },"time_off": {
                   Row: {
-                    "created_at": string,"ends_at": string,"id": string,"membership_id": string,"reason": string | null,"salon_id": string,"starts_at": string
+                    "created_at": string,"deleted_at": string | null,"ends_at": string,"id": string,"membership_id": string,"reason": string | null,"salon_id": string,"starts_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"ends_at": string,"id"?: string,"membership_id": string,"reason"?: string | null,"salon_id": string,"starts_at": string
+                    "created_at"?: string,"deleted_at"?: string | null,"ends_at": string,"id"?: string,"membership_id": string,"reason"?: string | null,"salon_id": string,"starts_at": string
                   }
                   Update: {
-                    "created_at"?: string,"ends_at"?: string,"id"?: string,"membership_id"?: string,"reason"?: string | null,"salon_id"?: string,"starts_at"?: string
+                    "created_at"?: string,"deleted_at"?: string | null,"ends_at"?: string,"id"?: string,"membership_id"?: string,"reason"?: string | null,"salon_id"?: string,"starts_at"?: string
                   }
                   Relationships: [
                     {

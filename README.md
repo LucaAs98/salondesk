@@ -9,13 +9,13 @@ Gestionale web multi-salone per saloni di parrucchieri e barber shop: agenda app
 - **Agenda** appuntamenti per operatore, con creazione/modifica, stati e gestione conflitti.
 - **Clienti** (`/dashboard/customers`): elenco del salone attivo con ricerca, ordinamento per colonna, creazione, modifica ed eliminazione logica con conferma.
 - **Servizi** (`/dashboard/services`): listino del salone con ricerca, ordinamento, creazione, modifica, disattivazione ed eliminazione logica, preservando lo storico delle prenotazioni.
-- **Salone** (`/dashboard/salon`, solo `OWNER`/`ADMIN`): modifica di nome, indirizzo, telefono ed email del salone attivo; fuso orario fisso su `Europe/Rome`.
+- **Salone** (`/dashboard/salon`, solo `OWNER`/`ADMIN`): modifica di nome, indirizzo, telefono ed email del salone attivo.
+- **Dipendenti** (`/dashboard/staff`): orari settimanali a fasce multiple e assenze/permessi (giornata intera o ore parziali). I dipendenti vengono aggiunti dal super admin; `OWNER`/`ADMIN` gestiscono orari e assenze, `STAFF` consulta in sola lettura tutti i colleghi con il proprio profilo in primo piano.
 - **Multi-salone**: un utente può appartenere a più saloni con ruoli diversi; il salone attivo si seleziona dalla sidebar e viene salvato nel cookie `salondesk_active_salon`.
 - **Amministrazione** (`/dashboard/admin`, solo super admin): gestione saloni, contatti del salone (telefono/email), creazione, modifica ed eliminazione logica di saloni, membri e ruoli `OWNER`/`ADMIN`/`STAFF`.
 - **Soft delete**: clienti, servizi, saloni e membership eliminati vengono marcati con `deleted_at` e nascosti dalle liste operative, senza perdere lo storico degli appuntamenti.
 - **Tema**: palette nero/grigio scuro predefinita (con accento oro), commutabile chiaro/scuro dalla sidebar.
-- **Fuso orario fisso** `Europe/Rome` per tutti i saloni; l'identificativo del salone è l'UUID (nessuno slug).
-- **Orari & Assenze / Dipendenti**: voce di menu presente ma ancora da implementare.
+- **Fuso orario** `Europe/Rome` per tutti i saloni (fisso, non mostrato nelle impostazioni); l'identificativo del salone è l'UUID (nessuno slug).
 
 ## Stack
 
@@ -63,6 +63,7 @@ Per lavorare contro il progetto remoto senza modificare `.env.local` si può usa
 - [Ambienti, deploy e stato implementazione](docs/ambiente-e-deploy.md)
 - [Decisione: gestione servizi](docs/decisioni/2027-01-02-gestione-servizi.md)
 - [Decisione: soft delete](docs/decisioni/2027-01-02-soft-delete.md)
+- [Decisione: dipendenti, orari e assenze](docs/decisioni/2027-01-02-dipendenti.md)
 - [Analisi funzionale](docs/cliente/1.%20analisi-funzionale.md)
 - [Roadmap di sviluppo](docs/cliente/2.%20roadmap-di-sviluppo.md)
 - [Specifiche dei processi](docs/cliente/3.%20specifiche-dei-processi.md)
