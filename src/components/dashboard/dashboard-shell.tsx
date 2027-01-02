@@ -103,7 +103,7 @@ const NAV_ITEMS = [
     title: "Servizi",
     href: "/dashboard/services",
     icon: Sparkles,
-    ready: false,
+    ready: true,
   },
   {
     title: "Orari & Assenze",

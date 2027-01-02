@@ -49,17 +49,17 @@ a mano su quel salone vengono sostituiti.
 
 ### Stato delle funzionalità
 
-| Area                 | Stato        | Note                                                                               |
-| -------------------- | ------------ | ---------------------------------------------------------------------------------- |
-| Autenticazione       | Implementata | Login, registrazione, recupero password e callback Auth.                           |
-| Dashboard            | Implementata | Riepilogo e collegamenti rapidi.                                                   |
-| Agenda               | Implementata | Appuntamenti per operatore, creazione/modifica, stati e controllo sovrapposizioni. |
-| Clienti              | Implementata | `/dashboard/customers`: ricerca, ordinamento, CRUD completo sul salone attivo.     |
-| Multi-salone         | Implementata | Selezione salone nella sidebar, salvata nel cookie `salondesk_active_salon`.       |
-| Amministrazione      | Implementata | `/dashboard/admin` solo per super admin: saloni, contatti, membri e ruoli.         |
-| Servizi              | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                            |
-| Orari & Assenze      | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                            |
-| Prodotti/Statistiche | Da fare      | Non ancora previste nell'interfaccia.                                              |
+| Area                 | Stato        | Note                                                                                |
+| -------------------- | ------------ | ----------------------------------------------------------------------------------- |
+| Autenticazione       | Implementata | Login, registrazione, recupero password e callback Auth.                            |
+| Dashboard            | Implementata | Riepilogo e collegamenti rapidi.                                                    |
+| Agenda               | Implementata | Appuntamenti per operatore, creazione/modifica, stati e controllo sovrapposizioni.  |
+| Clienti              | Implementata | `/dashboard/customers`: ricerca, ordinamento, CRUD completo sul salone attivo.      |
+| Servizi              | Implementata | `/dashboard/services`: listino con ricerca, ordinamento e CRUD; storico preservato. |
+| Multi-salone         | Implementata | Selezione salone nella sidebar, salvata nel cookie `salondesk_active_salon`.        |
+| Amministrazione      | Implementata | `/dashboard/admin` solo per super admin: saloni, contatti, membri e ruoli.          |
+| Orari & Assenze      | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                             |
+| Prodotti/Statistiche | Da fare      | Non ancora previste nell'interfaccia.                                               |
 
 ### Multi-salone e selezione del salone
 
@@ -83,6 +83,29 @@ La pagina `/dashboard/customers` mostra i clienti del salone attivo in una tabel
 
 L'header della pagina e l'intestazione della tabella restano fissi; scorre solo il corpo della
 tabella.
+
+### Servizi
+
+La pagina `/dashboard/services` gestisce il listino del salone attivo con la stessa impostazione
+dei Clienti: header con ricerca e pulsante "Nuovo servizio", tabella ordinabile (Nome, Descrizione,
+Durata, Prezzo, Stato), Sheet di creazione/modifica, Dialog di eliminazione. I membri `STAFF`
+vedono il listino in sola lettura; `OWNER` e `ADMIN` possono modificarlo.
+
+Campi: nome (obbligatorio), descrizione (facoltativa), durata in minuti (> 0), prezzo (≥ 0),
+servizio attivo/non attivo. La categoria non è prevista (non presente a DB).
+
+Regole sugli appuntamenti esistenti:
+
+- **Modifica di nome/prezzo/durata**: vale solo per le nuove prenotazioni; gli appuntamenti già
+  registrati mantengono nome, prezzo e durata memorizzati in `appointment_services`.
+- **Disattivazione**: il servizio non è più selezionabile nei nuovi appuntamenti, ma resta nello
+  storico e negli appuntamenti esistenti. È il modo consigliato per rimuovere un servizio non più
+  offerto.
+- **Eliminazione**: consentita solo se il servizio non è mai stato usato in un appuntamento. In caso
+  contrario la FK `ON DELETE RESTRICT` blocca l'operazione e la UI invita a disattivarlo.
+
+Dettagli e motivazioni sono nel record di decisione
+[`docs/decisioni/2027-01-02-gestione-servizi.md`](decisioni/2027-01-02-gestione-servizi.md).
 
 ### Slug, fuso orario e contatti del salone
 
@@ -136,7 +159,7 @@ La migration va applicata sia in locale (`npx supabase migration up`) sia in rem
 I quattro documenti in `docs/cliente/` sono le specifiche funzionali di riferimento del prodotto
 (usano il nome storico **BarberDesk** e includono funzionalità future/roadmap). Lo stato reale
 dell'implementazione è quello descritto in questo documento: in caso di scostamento (es. telefono
-cliente facoltativo, multi-salone già attivo, gestione servizi ancora da implementare) fa fede
+cliente facoltativo, multi-salone già attivo, categoria servizio non prevista) fa fede
 l'applicazione.
 
 ### Nota importante
@@ -177,5 +200,5 @@ I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 - [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
 - [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
 - [x] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push --remote --yes`).
-- [x] Gestione clienti, multi-salone e pannello super admin implementati e documentati.
-- [ ] Funzionalità ancora da completare (es. gestione servizi, orari & assenze, onboarding): da valutare prima della pubblicazione "completa".
+- [x] Gestione clienti, servizi, multi-salone e pannello super admin implementati e documentati.
+- [ ] Funzionalità ancora da completare (es. orari & assenze, onboarding): da valutare prima della pubblicazione "completa".

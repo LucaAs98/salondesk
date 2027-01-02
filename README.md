@@ -8,10 +8,11 @@ Gestionale web multi-salone per saloni di parrucchieri e barber shop: agenda app
 - **Dashboard** con riepilogo e collegamenti rapidi.
 - **Agenda** appuntamenti per operatore, con creazione/modifica, stati e gestione conflitti.
 - **Clienti** (`/dashboard/customers`): elenco del salone attivo con ricerca, ordinamento per colonna, creazione, modifica ed eliminazione con conferma.
+- **Servizi** (`/dashboard/services`): listino del salone con ricerca, ordinamento, creazione, modifica, disattivazione ed eliminazione (solo se non usato in appuntamenti), preservando lo storico delle prenotazioni.
 - **Multi-salone**: un utente può appartenere a più saloni con ruoli diversi; il salone attivo si seleziona dalla sidebar e viene salvato nel cookie `salondesk_active_salon`.
 - **Amministrazione** (`/dashboard/admin`, solo super admin): gestione saloni, contatti del salone (telefono/email), creazione, modifica ed eliminazione saloni, membri e ruoli `OWNER`/`ADMIN`/`STAFF`.
 - **Fuso orario fisso** `Europe/Rome` per tutti i saloni; l'identificativo del salone è l'UUID (nessuno slug).
-- **Servizi** e **Orari & Assenze**: voci di menu presenti ma ancora da implementare.
+- **Orari & Assenze**: voce di menu presente ma ancora da implementare.
 
 ## Stack
 
@@ -57,6 +58,7 @@ Per lavorare contro il progetto remoto senza modificare `.env.local` si può usa
 ## Documentazione
 
 - [Ambienti, deploy e stato implementazione](docs/ambiente-e-deploy.md)
+- [Decisione: gestione servizi](docs/decisioni/2027-01-02-gestione-servizi.md)
 - [Analisi funzionale](docs/cliente/1.%20analisi-funzionale.md)
 - [Roadmap di sviluppo](docs/cliente/2.%20roadmap-di-sviluppo.md)
 - [Specifiche dei processi](docs/cliente/3.%20specifiche-dei-processi.md)
