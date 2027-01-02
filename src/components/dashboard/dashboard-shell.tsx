@@ -97,7 +97,7 @@ const NAV_ITEMS = [
     title: "Clienti",
     href: "/dashboard/customers",
     icon: Users,
-    ready: false,
+    ready: true,
   },
   {
     title: "Servizi",
@@ -226,7 +226,7 @@ export function DashboardShell({
           <SidebarGroup>
             <SidebarGroupLabel>Gestionale</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>
+              <SidebarMenu className="gap-0.5">
                 {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive =
