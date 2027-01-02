@@ -21,6 +21,7 @@ import {
   createSalonAction,
   deleteSalonAction,
   removeMemberFromSalonAction,
+  updateMemberNameAction,
   updateSalonAction,
 } from "@/lib/admin/actions";
 import { type AdminMembership, type AdminSalon, type AdminUser } from "@/lib/admin/types";
@@ -299,6 +300,23 @@ function MembersSheet({
     });
   }
 
+  function handleEditName(membershipId: string, currentName: string) {
+    const newName = window.prompt("Modifica il nome visualizzato:", currentName);
+    if (newName === null || newName.trim() === currentName.trim()) {
+      return;
+    }
+    const trimmedName = newName.trim();
+    const formData = new FormData();
+    formData.set("membershipId", membershipId);
+    formData.set("fullName", trimmedName);
+    setState(INITIAL_ADMIN_ACTION_STATE);
+
+    startTransition(async () => {
+      const result = await updateMemberNameAction(INITIAL_ADMIN_ACTION_STATE, formData);
+      setState(result);
+    });
+  }
+
   return (
     <Sheet
       open
@@ -355,6 +373,17 @@ function MembersSheet({
                       <div className="flex shrink-0 items-center gap-1.5">
                         <Badge variant="outline">{ROLE_LABELS[membership.role]}</Badge>
                         {!membership.isActive ? <Badge variant="secondary">Inattivo</Badge> : null}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon-xs"
+                          title="Modifica nome"
+                          aria-label={`Modifica nome di ${label}`}
+                          disabled={isPending}
+                          onClick={() => handleEditName(membership.id, label)}
+                        >
+                          <Pencil className="size-3.5" />
+                        </Button>
                         <Button
                           type="button"
                           variant="ghost"

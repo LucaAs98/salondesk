@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { SalonSettings } from "@/components/salon/salon-settings";
 import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
+import { getSalonClosures } from "@/lib/salon/closures-queries";
 
 export const metadata: Metadata = {
   title: "Salone | SalonDesk",
@@ -22,6 +23,8 @@ async function SalonContent() {
     redirect("/dashboard");
   }
 
+  const closures = await getSalonClosures(context.salonId);
+
   return (
     <SalonSettings
       salon={{
@@ -30,6 +33,8 @@ async function SalonContent() {
         phone: context.salonPhone,
         email: context.salonEmail,
       }}
+      timezone={context.timezone}
+      initialClosures={closures}
     />
   );
 }

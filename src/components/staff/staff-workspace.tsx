@@ -33,6 +33,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
+import { SearchableSelect, type SearchableSelectOption } from "@/components/ui/searchable-select";
 import { getLocalDateKey, getLocalTimeValue } from "@/lib/appointments/date";
 import {
   createTimeOffAction,
@@ -52,9 +53,6 @@ import {
 } from "@/lib/staff/validation";
 
 const inputClassName =
-  "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
-
-const selectClassName =
   "h-9 w-full rounded-lg border border-input bg-background px-2.5 text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50";
 
 const ROLE_LABELS: Record<StaffMember["role"], string> = {
@@ -397,6 +395,16 @@ function AbsenceFormSheet({
 
   const [allDay, setAllDay] = React.useState(initialAllDay);
 
+  const memberOptions: SearchableSelectOption[] = React.useMemo(
+    () =>
+      members.map((member) => ({
+        value: member.id,
+        label: member.fullName,
+        description: ROLE_LABELS[member.role],
+      })),
+    [members],
+  );
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
@@ -444,20 +452,15 @@ function AbsenceFormSheet({
 
             <div className="space-y-1.5">
               <Label htmlFor="absence-member">Dipendente</Label>
-              <select
+              <SearchableSelect
                 id="absence-member"
                 name="membershipId"
+                options={memberOptions}
                 defaultValue={absence?.membershipId ?? members[0]?.id ?? ""}
-                required
+                placeholder="Cerca dipendente..."
+                emptyMessage="Nessun dipendente trovato"
                 disabled={isPending}
-                className={selectClassName}
-              >
-                {members.map((member) => (
-                  <option key={member.id} value={member.id}>
-                    {member.fullName} · {ROLE_LABELS[member.role]}
-                  </option>
-                ))}
-              </select>
+              />
               <FieldError message={state.fieldErrors?.membershipId} />
             </div>
 
@@ -709,8 +712,7 @@ export function StaffWorkspace({
         <div className="min-w-0">
           <h1 className="font-heading text-2xl font-semibold tracking-tight">Dipendenti</h1>
           <p className="text-sm text-muted-foreground">
-            Orari e assenze dei collaboratori di {salonName}. I dipendenti si aggiungono dal
-            pannello Amministrazione.
+            Orari e assenze dei collaboratori di {salonName}.
           </p>
         </div>
       </div>
@@ -771,8 +773,7 @@ export function StaffWorkspace({
               <div className="space-y-1">
                 <p className="text-sm font-medium">Nessun dipendente nel salone</p>
                 <p className="text-sm text-muted-foreground">
-                  I dipendenti vengono aggiunti dal super amministratore nel pannello
-                  Amministrazione.
+                  I dipendenti vengono gestiti dal super amministratore.
                 </p>
               </div>
             </div>

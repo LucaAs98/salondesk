@@ -295,3 +295,55 @@ export async function removeMemberFromSalonAction(
   revalidateAdminPaths();
   return { status: "success", message: "Membro rimosso dal salone." };
 }
+
+export async function updateMemberNameAction(
+  _prevState: AdminActionState,
+  formData: FormData,
+): Promise<AdminActionState> {
+  const session = await getAdminSession();
+  if (!session) {
+    return { status: "error", message: NOT_AUTHORIZED_MESSAGE };
+  }
+
+  const membershipId = getNormalizedUuid(formData.get("membershipId"));
+  const fullName = getAdminStringValue(formData.get("fullName"));
+  const fieldErrors: AdminActionFieldErrors = {};
+
+  if (!membershipId) {
+    fieldErrors.membershipId = "Membro non valido.";
+  }
+  if (fullName.length < 2) {
+    fieldErrors.fullName = "Il nome deve essere di almeno 2 caratteri.";
+  } else if (fullName.length > 120) {
+    fieldErrors.fullName = "Il nome non può superare 120 caratteri.";
+  }
+
+  if (hasAdminErrors(fieldErrors) || !membershipId) {
+    return {
+      status: "error",
+      message: "Controlla i campi evidenziati.",
+      fieldErrors,
+    };
+  }
+
+  const { data, error } = await session.supabase
+    .from("memberships")
+    .update({ full_name: fullName })
+    .eq("id", membershipId)
+    .is("deleted_at", null)
+    .select("id")
+    .maybeSingle();
+
+  if (error) {
+    return {
+      status: "error",
+      message: "Impossibile aggiornare il nome del membro. Riprova.",
+    };
+  }
+  if (!data) {
+    return { status: "error", message: "Membro non trovato." };
+  }
+
+  revalidateAdminPaths();
+  return { status: "success", message: "Nome aggiornato correttamente." };
+}

@@ -103,6 +103,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"salon_closures": {
+                  Row: {
+                    "created_at": string,"ends_at": string,"id": string,"is_recurring": boolean,"name": string,"recurrence_rule": string | null,"salon_id": string,"starts_at": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_at": string,"id"?: string,"is_recurring"?: boolean,"name": string,"recurrence_rule"?: string | null,"salon_id": string,"starts_at": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_at"?: string,"id"?: string,"is_recurring"?: boolean,"name"?: string,"recurrence_rule"?: string | null,"salon_id"?: string,"starts_at"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "salon_closures_salon_id_fkey"
+      columns: ["salon_id"]
+isOneToOne: false
+      referencedRelation: "salons"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"salons": {
                   Row: {
                     "address": string | null,"created_at": string,"created_by": string,"deleted_at": string | null,"email": string | null,"id": string,"name": string,"phone": string | null,"timezone": string,"updated_at": string

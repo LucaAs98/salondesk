@@ -6,6 +6,7 @@ export interface AdminActionFieldErrors {
   membershipId?: string;
   userId?: string;
   role?: string;
+  fullName?: string;
   name?: string;
   address?: string;
   phone?: string;
