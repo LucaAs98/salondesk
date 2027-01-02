@@ -129,6 +129,7 @@ export async function updateCustomerAction(
     })
     .eq("id", customerId)
     .eq("salon_id", context.salonId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 
@@ -172,20 +173,14 @@ export async function deleteCustomerAction(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("customers")
-    .delete()
+    .update({ deleted_at: new Date().toISOString() })
     .eq("id", customerId)
     .eq("salon_id", context.salonId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 
   if (error) {
-    if (error.code === "23503") {
-      return {
-        status: "error",
-        message:
-          "Il cliente ha appuntamenti associati e non può essere eliminato. Elimina prima gli appuntamenti collegati.",
-      };
-    }
     return {
       status: "error",
       message: "Impossibile eliminare il cliente. Riprova.",

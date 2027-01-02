@@ -340,7 +340,7 @@ function DeleteCustomerDialog({ customer, onClose }: { customer: Customer; onClo
           <DialogDescription>
             Il cliente{" "}
             <span className="font-medium text-foreground">{getCustomerName(customer)}</span> verrà
-            eliminato definitivamente dall&apos;anagrafica del salone.
+            rimosso dall&apos;anagrafica del salone. Gli appuntamenti storici restano conservati.
           </DialogDescription>
         </DialogHeader>
 

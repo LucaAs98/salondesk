@@ -503,8 +503,9 @@ function DeleteSalonDialog({ salon, onClose }: { salon: AdminSalon; onClose: () 
         <DialogHeader>
           <DialogTitle>Eliminare il salone?</DialogTitle>
           <DialogDescription>
-            Il salone <span className="font-medium text-foreground">{salon.name}</span> e tutti i
-            suoi dati (membri, clienti, servizi, appuntamenti) verranno eliminati definitivamente.
+            Il salone <span className="font-medium text-foreground">{salon.name}</span> e i suoi
+            dati (membri, clienti, servizi) verranno rimossi dall&apos;applicazione. Lo storico
+            degli appuntamenti resta conservato.
           </DialogDescription>
         </DialogHeader>
 

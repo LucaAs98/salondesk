@@ -10,6 +10,7 @@ export interface SalonContext {
   salonName: string;
   salonAddress: string | null;
   salonPhone: string | null;
+  salonEmail: string | null;
   timezone: string;
   role: MembershipRole;
   membershipId: string;
@@ -29,6 +30,7 @@ export const getSalonContext = cache(async (): Promise<SalonContext | null> => {
     salonName: context.salon.name,
     salonAddress: context.salon.address,
     salonPhone: context.salon.phone,
+    salonEmail: context.salon.email,
     timezone: context.salon.timezone,
     role: context.role,
     membershipId: context.membershipId,

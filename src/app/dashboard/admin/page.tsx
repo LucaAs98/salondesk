@@ -32,10 +32,12 @@ async function AdminContent() {
     supabase
       .from("salons")
       .select("id, name, address, phone, email, created_at")
+      .is("deleted_at", null)
       .order("name", { ascending: true }),
     supabase
       .from("memberships")
       .select("id, salon_id, user_id, role, is_active, full_name")
+      .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase.rpc("admin_list_users"),
   ]);

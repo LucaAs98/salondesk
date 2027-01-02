@@ -144,6 +144,7 @@ export async function updateServiceAction(
     })
     .eq("id", serviceId)
     .eq("salon_id", context.salonId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 
@@ -190,20 +191,14 @@ export async function deleteServiceAction(
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("services")
-    .delete()
+    .update({ deleted_at: new Date().toISOString(), is_active: false })
     .eq("id", serviceId)
     .eq("salon_id", context.salonId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 
   if (error) {
-    if (error.code === "23503") {
-      return {
-        status: "error",
-        message:
-          "Il servizio è associato ad appuntamenti esistenti e non può essere eliminato. Disattivalo invece di eliminarlo.",
-      };
-    }
     return {
       status: "error",
       message: "Impossibile eliminare il servizio. Riprova.",

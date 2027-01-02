@@ -93,17 +93,20 @@ export async function getAgendaOptions({
       .select("id, user_id, role, is_active, full_name, color_index")
       .eq("salon_id", salonId)
       .eq("is_active", true)
+      .is("deleted_at", null)
       .order("created_at", { ascending: true }),
     supabase
       .from("customers")
       .select("id, first_name, last_name, phone")
       .eq("salon_id", salonId)
+      .is("deleted_at", null)
       .order("first_name", { ascending: true }),
     supabase
       .from("services")
       .select("id, name, price, duration_minutes")
       .eq("salon_id", salonId)
       .eq("is_active", true)
+      .is("deleted_at", null)
       .order("name", { ascending: true }),
   ]);
 

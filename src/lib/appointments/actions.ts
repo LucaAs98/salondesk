@@ -96,6 +96,7 @@ export async function createAppointmentAction(
       .select("id")
       .eq("id", customerId)
       .eq("salon_id", context.salonId)
+      .is("deleted_at", null)
       .maybeSingle(),
     supabase
       .from("memberships")
@@ -103,12 +104,14 @@ export async function createAppointmentAction(
       .eq("id", staffId)
       .eq("salon_id", context.salonId)
       .eq("is_active", true)
+      .is("deleted_at", null)
       .maybeSingle(),
     supabase
       .from("services")
       .select("id, name, price, duration_minutes")
       .eq("salon_id", context.salonId)
       .eq("is_active", true)
+      .is("deleted_at", null)
       .in("id", serviceIds),
   ]);
 
@@ -302,6 +305,7 @@ export async function updateAppointmentAction(
       .eq("id", staffId)
       .eq("salon_id", context.salonId)
       .eq("is_active", true)
+      .is("deleted_at", null)
       .maybeSingle(),
   ]);
 

@@ -50,9 +50,12 @@ export const getDashboardContext = cache(async (): Promise<DashboardContext | nu
 
   const { data: membershipRows } = await supabase
     .from("memberships")
-    .select("id, role, full_name, salon:salons(id, name, timezone, address, phone, email)")
+    .select(
+      "id, role, full_name, salon:salons(id, name, timezone, address, phone, email, deleted_at)",
+    )
     .eq("user_id", user.id)
     .eq("is_active", true)
+    .is("deleted_at", null)
     .order("created_at", { ascending: true });
 
   const options: Array<{
@@ -69,7 +72,7 @@ export const getDashboardContext = cache(async (): Promise<DashboardContext | nu
 
     const rawSalon = row.salon;
     const salonRow = Array.isArray(rawSalon) ? rawSalon[0] : rawSalon;
-    if (!salonRow) {
+    if (!salonRow || salonRow.deleted_at) {
       continue;
     }
 

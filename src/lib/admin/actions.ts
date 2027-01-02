@@ -122,6 +122,7 @@ export async function updateSalonAction(
       email: email || null,
     })
     .eq("id", salonId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 
@@ -206,7 +207,12 @@ export async function assignMemberToSalonAction(
   }
 
   const [salonRes, usersRes] = await Promise.all([
-    session.supabase.from("salons").select("id").eq("id", salonId).maybeSingle(),
+    session.supabase
+      .from("salons")
+      .select("id")
+      .eq("id", salonId)
+      .is("deleted_at", null)
+      .maybeSingle(),
     session.supabase.rpc("admin_list_users"),
   ]);
 
@@ -237,6 +243,7 @@ export async function assignMemberToSalonAction(
       role,
       is_active: true,
       full_name: fullName,
+      deleted_at: null,
     },
     { onConflict: "salon_id,user_id" },
   );
@@ -272,8 +279,9 @@ export async function removeMemberFromSalonAction(
 
   const { data, error } = await session.supabase
     .from("memberships")
-    .delete()
+    .update({ is_active: false, deleted_at: new Date().toISOString() })
     .eq("id", membershipId)
+    .is("deleted_at", null)
     .select("id")
     .maybeSingle();
 

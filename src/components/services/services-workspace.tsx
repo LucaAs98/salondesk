@@ -350,8 +350,8 @@ function DeleteServiceDialog({ service, onClose }: { service: Service; onClose: 
           <DialogTitle>Eliminare il servizio?</DialogTitle>
           <DialogDescription>
             Il servizio <span className="font-medium text-foreground">{service.name}</span> verrà
-            eliminato definitivamente dal listino. Se è già stato usato in un appuntamento
-            l&apos;operazione verrà bloccata: in quel caso disattivalo invece di eliminarlo.
+            rimosso dal listino. Gli appuntamenti già registrati manterranno nome, prezzo e durata
+            del servizio.
           </DialogDescription>
         </DialogHeader>
 

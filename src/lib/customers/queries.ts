@@ -7,6 +7,7 @@ export async function getCustomers(salonId: string): Promise<Customer[]> {
     .from("customers")
     .select("id, first_name, last_name, phone, email, notes, created_at, updated_at")
     .eq("salon_id", salonId)
+    .is("deleted_at", null)
     .order("last_name", { ascending: true, nullsFirst: false })
     .order("first_name", { ascending: true });
 

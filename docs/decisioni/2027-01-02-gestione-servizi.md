@@ -24,9 +24,11 @@ Lo schema `appointment_services` conserva già uno snapshot di `service_name`, `
    appuntamenti (la creazione appuntamento filtra già `is_active = true`), ma resta visibile nello
    storico e negli appuntamenti esistenti. È il modo consigliato per rimuovere un servizio non più
    offerto.
-4. **Eliminazione**: consentita solo per servizi mai associati ad appuntamenti. Se il servizio è
-   referenziato, la FK `ON DELETE RESTRICT` blocca l'operazione (codice `23503`) e la UI mostra un
-   messaggio che invita a disattivarlo.
+4. **Eliminazione** (aggiornata con soft delete): il servizio viene rimosso dal listino in modo
+   logico (`deleted_at` valorizzato e `is_active = false`), senza cancellare la riga. Lo storico in
+   `appointment_services` e gli appuntamenti esistenti restano intatti; la FK `ON DELETE RESTRICT`
+   protegge comunque i dati da cancellazioni fisiche. Dettagli in
+   [`2027-01-02-soft-delete.md`](2027-01-02-soft-delete.md).
 5. **Permessi**: tutti i membri del salone possono consultare il listino; solo `OWNER` e `ADMIN`
    possono creare, modificare ed eliminare (UI in sola lettura per `STAFF` e controllo ruolo anche
    nelle Server Actions, oltre alle policy RLS esistenti).
@@ -34,7 +36,7 @@ Lo schema `appointment_services` conserva già uno snapshot di `service_name`, `
 ## Conseguenze
 
 - Lo storico degli appuntamenti e gli indicatori economici non cambiano quando il listino viene
-  aggiornato.
+  aggiornato o un servizio viene eliminato logicamente.
 - Non viene modificata automaticamente la durata (`ends_at`) degli appuntamenti già prenotati se
   cambia la durata del servizio.
 - Eventuali modifiche ai servizi di un appuntamento già esistente restano fuori da questa fase e

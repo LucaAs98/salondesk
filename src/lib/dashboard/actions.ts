@@ -28,9 +28,21 @@ export async function selectSalonAction(formData: FormData): Promise<void> {
     .eq("user_id", user.id)
     .eq("salon_id", salonId)
     .eq("is_active", true)
+    .is("deleted_at", null)
     .maybeSingle();
 
   if (!membership) {
+    return;
+  }
+
+  const { data: salon } = await supabase
+    .from("salons")
+    .select("id")
+    .eq("id", salonId)
+    .is("deleted_at", null)
+    .maybeSingle();
+
+  if (!salon) {
     return;
   }
 

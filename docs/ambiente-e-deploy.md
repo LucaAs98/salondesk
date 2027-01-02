@@ -22,7 +22,7 @@ npm run dev                 # avvia l'app su http://localhost:3000
 ```
 
 La configurazione locale è in `supabase/config.jsonc`. Le migration sono in `supabase/migrations/`
-(ultima: `20270102130000_remove_salon_slug.sql`).
+(ultima: `20270102140000_soft_delete.sql`).
 
 ### Dati demo (locale e remoto)
 
@@ -43,9 +43,10 @@ a mano su quel salone vengono sostituiti.
   membri del salone; il nome dell'utente loggato usa `user_metadata.full_name` con fallback sulla
   membership.
 - Oltre al salone del seed, i database locale e remoto attuali contengono i saloni **Salone Luca**,
-  **Salone Gabry** e **Salone Luca 2** con 15 clienti sardi ciascuno (dati inseriti manualmente,
-  non rigenerati dal seed). Un `npx supabase db reset` locale elimina questi saloni e ripristina
-  solo il salone demo del seed.
+  **Salone Gabry** e **Salone Luca 2** con 15 clienti sardi e 9 servizi ciascuno (dati inseriti
+  manualmente, non rigenerati dal seed; UUID deterministici: clienti `c1000001…`/`c2000002…`/
+  `c3000003…`, servizi `51000001…`/`52000002…`/`53000003…`). Un `npx supabase db reset` locale
+  elimina questi saloni e ripristina solo il salone demo del seed.
 
 ### Stato delle funzionalità
 
@@ -56,6 +57,7 @@ a mano su quel salone vengono sostituiti.
 | Agenda               | Implementata | Appuntamenti per operatore, creazione/modifica, stati e controllo sovrapposizioni.  |
 | Clienti              | Implementata | `/dashboard/customers`: ricerca, ordinamento, CRUD completo sul salone attivo.      |
 | Servizi              | Implementata | `/dashboard/services`: listino con ricerca, ordinamento e CRUD; storico preservato. |
+| Salone               | Implementata | `/dashboard/salon` (solo OWNER/ADMIN): dati del salone attivo (nome, contatti).     |
 | Multi-salone         | Implementata | Selezione salone nella sidebar, salvata nel cookie `salondesk_active_salon`.        |
 | Amministrazione      | Implementata | `/dashboard/admin` solo per super admin: saloni, contatti, membri e ruoli.          |
 | Orari & Assenze      | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                             |
@@ -77,9 +79,9 @@ La pagina `/dashboard/customers` mostra i clienti del salone attivo in una tabel
 - ordinamento cliccando su Nome, Cognome, Telefono, Email, Note e Aggiunto il;
 - creazione e modifica in Sheet con tutti i campi presenti a DB (nome obbligatorio, cognome,
   telefono, email e note facoltativi);
-- eliminazione con Dialog di conferma. Se il cliente ha appuntamenti associati la cancellazione
-  viene bloccata dalla FK `appointments_customer_same_salon` (`ON DELETE RESTRICT`) e l'utente vede
-  un messaggio chiaro.
+- eliminazione con Dialog di conferma (soft delete): il cliente viene nascosto dall'anagrafica
+  tramite `deleted_at`, senza cancellare la riga, così gli appuntamenti storici e i relativi
+  riferimenti restano intatti.
 
 L'header della pagina e l'intestazione della tabella restano fissi; scorre solo il corpo della
 tabella.
@@ -101,11 +103,38 @@ Regole sugli appuntamenti esistenti:
 - **Disattivazione**: il servizio non è più selezionabile nei nuovi appuntamenti, ma resta nello
   storico e negli appuntamenti esistenti. È il modo consigliato per rimuovere un servizio non più
   offerto.
-- **Eliminazione**: consentita solo se il servizio non è mai stato usato in un appuntamento. In caso
-  contrario la FK `ON DELETE RESTRICT` blocca l'operazione e la UI invita a disattivarlo.
+- **Eliminazione** (soft delete): il servizio viene nascosto dal listino e disattivato tramite
+  `deleted_at`, senza cancellare la riga. Gli appuntamenti esistenti e lo storico restano intatti;
+  la FK `ON DELETE RESTRICT` continua a proteggere i dati da cancellazioni fisiche.
 
-Dettagli e motivazioni sono nel record di decisione
-[`docs/decisioni/2027-01-02-gestione-servizi.md`](decisioni/2027-01-02-gestione-servizi.md).
+Per rimuovere un servizio non più offerto si può quindi usare sia la disattivazione sia
+l'eliminazione logica: in entrambi i casi non sarà più selezionabile nei nuovi appuntamenti, ma
+resterà leggibile nello storico. Dettagli e motivazioni sono nei record di decisione
+[`docs/decisioni/2027-01-02-gestione-servizi.md`](decisioni/2027-01-02-gestione-servizi.md) e
+[`docs/decisioni/2027-01-02-soft-delete.md`](decisioni/2027-01-02-soft-delete.md).
+
+### Salone
+
+La pagina `/dashboard/salon` (voce di menu "Salone", visibile solo a `OWNER` e `ADMIN`) permette di
+aggiornare i dati del salone attivo: nome, indirizzo, telefono ed email. Il fuso orario è mostrato
+in sola lettura perché fisso su `Europe/Rome`. La Server Action ricontrolla il ruolo lato server;
+i membri `STAFF` non vedono la voce e vengono rediretti alla dashboard se aprono l'URL.
+
+### Eliminazione logica (soft delete)
+
+Tutti i dati con storico (`customers`, `services`, `salons`, `memberships`) non vengono più
+cancellati fisicamente: la migration `20270102140000_soft_delete.sql` aggiunge `deleted_at` e le
+query/azioni applicative filtrano `deleted_at IS NULL`. Gli helper RLS (`is_salon_member`,
+`has_salon_role`, `can_manage_membership`) ignorano membership e saloni eliminati.
+
+- Clienti e servizi eliminati spariscono dalle rispettive liste e non sono più selezionabili nei
+  nuovi appuntamenti; gli appuntamenti storici restano collegati (snapshot in
+  `appointment_services`, join su `customers`).
+- Membership eliminate vengono anche disattivate (`is_active = false`) e possono essere riattivate
+  dal pannello admin (l'upsert azzera `deleted_at`).
+- `admin_delete_salon` esegue una disattivazione logica di salone, membership, servizi e clienti
+  collegati; appuntamenti e storico restano nel database per audit/ripristino.
+- Gli appuntamenti non sono stati modificati: restano cancellabili solo dove previsto.
 
 ### Slug, fuso orario e contatti del salone
 
@@ -122,7 +151,8 @@ email confermata in Auth). Permette di:
 
 - vedere tutti i saloni;
 - creare e modificare un salone (nome, indirizzo, telefono, email);
-- eliminare un salone e tutti i suoi dati (clienti, servizi, appuntamenti, membership, ecc.);
+- eliminare logicamente un salone e i suoi dati (clienti, servizi, membership) tramite `deleted_at`,
+  conservando lo storico degli appuntamenti;
 - assegnare/rimuovere utenti ai saloni con ruolo OWNER, ADMIN o STAFF dalla Sheet membri;
 - consultare la descrizione dei ruoli dal popover "Info ruoli".
 
@@ -179,9 +209,12 @@ in `.env.local` (sconsigliato).
 
 Il tema è centralizzato in `src/app/globals.css` (token CSS usati da Tailwind v4 e shadcn/ui):
 
-- `--brand` / `--brand-foreground` e `--primary` / `--primary-foreground` — colori principali;
+- palette neutra nero/grigio scuro (nessuna tinta marrone di sfondo); il tema predefinito è `dark`
+  (`src/components/theme-provider.tsx`) e resta commutabile chiaro/scuro dal toggle in sidebar;
+- `--brand` / `--brand-foreground` e `--primary` / `--primary-foreground` — colori principali
+  (accento oro mantenuto come colore di brand);
 - `--radius` — arrotondamento globale;
-- `--sidebar*` — colori della barra laterale;
+- `--sidebar*` — colori della barra laterale (nero/grigio scuro);
 - `.dark` — valori per la modalità scura;
 - `--chart-*` — colori dei grafici.
 
@@ -200,5 +233,5 @@ I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 - [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
 - [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
 - [x] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push --remote --yes`).
-- [x] Gestione clienti, servizi, multi-salone e pannello super admin implementati e documentati.
-- [ ] Funzionalità ancora da completare (es. orari & assenze, onboarding): da valutare prima della pubblicazione "completa".
+- [x] Gestione clienti, servizi, salone, soft delete, multi-salone e pannello super admin implementati e documentati.
+- [ ] Funzionalità ancora da completare (es. orari & assenze/dipendenti, onboarding): da valutare prima della pubblicazione "completa".

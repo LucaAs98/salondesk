@@ -7,6 +7,7 @@ export async function getServices(salonId: string): Promise<Service[]> {
     .from("services")
     .select("id, name, description, duration_minutes, price, is_active, created_at, updated_at")
     .eq("salon_id", salonId)
+    .is("deleted_at", null)
     .order("name", { ascending: true });
 
   if (error) {

@@ -14,6 +14,7 @@ import {
   Scissors,
   ShieldCheck,
   Sparkles,
+  Store,
   Users,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
@@ -112,6 +113,13 @@ const NAV_ITEMS = [
     ready: false,
   },
   {
+    title: "Salone",
+    href: "/dashboard/salon",
+    icon: Store,
+    ready: true,
+    ownerAdminOnly: true,
+  },
+  {
     title: "Amministrazione",
     href: "/dashboard/admin",
     icon: ShieldCheck,
@@ -135,9 +143,15 @@ export function DashboardShell({
 }: DashboardShellProps) {
   const pathname = usePathname();
   const initials = getInitials(userDisplayName);
-  const visibleNavItems = NAV_ITEMS.filter(
-    (item) => !("superAdminOnly" in item && item.superAdminOnly) || isSuperAdmin,
-  );
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if ("superAdminOnly" in item && item.superAdminOnly && !isSuperAdmin) {
+      return false;
+    }
+    if ("ownerAdminOnly" in item && item.ownerAdminOnly && role !== "OWNER" && role !== "ADMIN") {
+      return false;
+    }
+    return true;
+  });
   const currentNav =
     visibleNavItems.find((item) => item.href === pathname) ??
     visibleNavItems.find((item) => pathname.startsWith(`${item.href}/`)) ??
