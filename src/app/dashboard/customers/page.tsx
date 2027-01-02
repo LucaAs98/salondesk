@@ -3,9 +3,9 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { CustomersWorkspace } from "@/components/customers/customers-workspace";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
 import { getCustomers } from "@/lib/customers/queries";
+import { PageLoadingFallback } from "@/components/ui/loading-overlay";
 
 export const metadata: Metadata = {
   title: "Clienti | SalonDesk",
@@ -27,10 +27,14 @@ async function CustomersContent() {
 
 function CustomersFallback() {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3">
-      <Skeleton className="h-12 w-64 shrink-0" />
-      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
-    </div>
+    <PageLoadingFallback
+      title="Clienti"
+      messages={[
+        "Caricamento anagrafica...",
+        "Recupero contatti e note...",
+        "Preparazione elenco...",
+      ]}
+    />
   );
 }
 

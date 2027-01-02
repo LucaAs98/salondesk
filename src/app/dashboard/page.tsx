@@ -10,7 +10,7 @@ import { getDashboardData } from "@/lib/dashboard/queries";
 import { DashboardAppointmentsList } from "@/components/dashboard/dashboard-appointments-list";
 import { DashboardQuickActions } from "@/components/dashboard/dashboard-quick-actions";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Skeleton } from "@/components/ui/skeleton";
+import { PageLoadingFallback } from "@/components/ui/loading-overlay";
 
 export const metadata: Metadata = {
   title: "Dashboard | SalonDesk",
@@ -175,15 +175,14 @@ async function DashboardContent() {
 
 function DashboardFallback() {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-4 overflow-hidden">
-      <Skeleton className="h-10 w-64 shrink-0" />
-      <div className="grid shrink-0 grid-cols-3 gap-3">
-        <Skeleton className="h-14 w-full rounded-xl" />
-        <Skeleton className="h-14 w-full rounded-xl" />
-        <Skeleton className="h-14 w-full rounded-xl" />
-      </div>
-      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
-    </div>
+    <PageLoadingFallback
+      title="Dashboard"
+      messages={[
+        "Caricamento dashboard...",
+        "Recupero statistiche...",
+        "Preparazione appuntamenti...",
+      ]}
+    />
   );
 }
 

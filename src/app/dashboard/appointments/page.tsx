@@ -3,7 +3,6 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { AppointmentsWorkspace } from "@/components/appointments/appointments-workspace";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
 import {
   addDaysToKey,
@@ -14,6 +13,7 @@ import {
 import { formatDateKey } from "@/lib/appointments/format";
 import { getAgendaData } from "@/lib/appointments/queries";
 import { isAppointmentStatus } from "@/lib/appointments/validation";
+import { PageLoadingFallback } from "@/components/ui/loading-overlay";
 
 export const metadata: Metadata = {
   title: "Agenda | SalonDesk",
@@ -113,10 +113,14 @@ async function AppointmentsContent({ searchParams }: AppointmentsPageProps) {
 
 function AppointmentsFallback() {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-7xl flex-col gap-3">
-      <Skeleton className="h-16 w-full shrink-0 rounded-xl" />
-      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
-    </div>
+    <PageLoadingFallback
+      title="Agenda"
+      messages={[
+        "Caricamento agenda...",
+        "Recupero appuntamenti...",
+        "Verifica disponibilità...",
+      ]}
+    />
   );
 }
 

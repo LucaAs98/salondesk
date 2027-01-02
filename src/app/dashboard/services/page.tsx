@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { ServicesWorkspace } from "@/components/services/services-workspace";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
 import { getServices } from "@/lib/services/queries";
 import { isServiceManagerRole } from "@/lib/services/validation";
+import { PageLoadingFallback } from "@/components/ui/loading-overlay";
 
 export const metadata: Metadata = {
   title: "Servizi | SalonDesk",
@@ -34,10 +34,14 @@ async function ServicesContent() {
 
 function ServicesFallback() {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3">
-      <Skeleton className="h-12 w-64 shrink-0" />
-      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
-    </div>
+    <PageLoadingFallback
+      title="Servizi"
+      messages={[
+        "Caricamento listino servizi...",
+        "Recupero prezzi e durate...",
+        "Preparazione interfaccia...",
+      ]}
+    />
   );
 }
 

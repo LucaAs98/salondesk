@@ -3,10 +3,10 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { redirect } from "next/navigation";
 import { StaffWorkspace } from "@/components/staff/staff-workspace";
-import { Skeleton } from "@/components/ui/skeleton";
 import { getSalonContext } from "@/lib/appointments/context";
 import { getStaffWorkspaceData } from "@/lib/staff/queries";
 import { isStaffManagerRole } from "@/lib/staff/validation";
+import { PageLoadingFallback } from "@/components/ui/loading-overlay";
 
 export const metadata: Metadata = {
   title: "Dipendenti | SalonDesk",
@@ -39,11 +39,14 @@ async function StaffContent() {
 
 function StaffFallback() {
   return (
-    <div className="mx-auto flex h-full min-h-0 w-full max-w-6xl flex-col gap-3">
-      <Skeleton className="h-12 w-64 shrink-0" />
-      <Skeleton className="h-9 w-48 shrink-0" />
-      <Skeleton className="min-h-0 w-full flex-1 rounded-xl" />
-    </div>
+    <PageLoadingFallback
+      title="Dipendenti"
+      messages={[
+        "Caricamento dipendenti...",
+        "Recupero orari e assenze...",
+        "Preparazione interfaccia...",
+      ]}
+    />
   );
 }
 
