@@ -204,7 +204,6 @@ BEGIN
   INSERT INTO public.salons (
     id,
     name,
-    slug,
     phone,
     email,
     address,
@@ -214,7 +213,6 @@ BEGIN
   VALUES (
     v_salon_id,
     'Atelier Brera Barber & Hair',
-    'atelier-brera-milano',
     '+39 02 0000 0100',
     'info@atelierbrera.example.it',
     'Via Solferino 24, 20121 Milano (MI)',
@@ -524,10 +522,6 @@ BEGIN
           ELSE
             v_status := 'NO_SHOW';
           END IF;
-        ELSIF v_starts_ts <= v_now THEN
-          v_status := 'CONFIRMED';
-        ELSIF v_status_rand < 68 THEN
-          v_status := 'CONFIRMED';
         ELSE
           v_status := 'SCHEDULED';
         END IF;

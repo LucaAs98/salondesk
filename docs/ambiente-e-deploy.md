@@ -22,7 +22,7 @@ npm run dev                 # avvia l'app su http://localhost:3000
 ```
 
 La configurazione locale è in `supabase/config.jsonc`. Le migration sono in `supabase/migrations/`
-(`20261216224917_initial_schema.sql` e `20261229120000_membership_full_name.sql`).
+(ultima: `20270102130000_remove_salon_slug.sql`).
 
 ### Dati demo (locale e remoto)
 
@@ -42,6 +42,29 @@ a mano su quel salone vengono sostituiti.
 - I nomi degli operatori sono salvati in `memberships.full_name`, così sono visibili a tutti i
   membri del salone; il nome dell'utente loggato usa `user_metadata.full_name` con fallback sulla
   membership.
+
+### Super admin e pannello amministrazione
+
+La pagina `/dashboard/admin` (voce di menu "Amministrazione") è visibile e utilizzabile solo dagli
+utenti presenti nella tabella `public.super_admins` (confronto per email, case-insensitive, con
+email confermata in Auth). Permette di:
+
+- vedere tutti i saloni;
+- creare un nuovo salone;
+- eliminare un salone e tutti i suoi dati (clienti, servizi, appuntamenti, membership, ecc.);
+- assegnare/rimuovere utenti ai saloni con ruolo OWNER, ADMIN o STAFF.
+
+Di default la migration abilita `luca@test.com` e `luca@test.it`. Per cambiare gli amministratori
+(es. per lasciare solo `luca@test.com`) eseguire la query sul DB interessato:
+
+```sql
+DELETE FROM public.super_admins WHERE email = 'luca@test.it'; -- rimuove
+INSERT INTO public.super_admins (email) VALUES ('luca@test.com')
+  ON CONFLICT (email) DO NOTHING;                             -- aggiunge
+```
+
+La migration va applicata sia in locale (`npx supabase migration up`) sia in remoto
+(`npx supabase db push --remote --yes`).
 
 ### Produzione / Vercel
 

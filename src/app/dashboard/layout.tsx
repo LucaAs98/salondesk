@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { DashboardShell } from "@/components/dashboard/dashboard-shell";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TooltipProvider } from "@/components/ui/tooltip";
+import { isSuperAdmin } from "@/lib/admin/auth";
 import { getDashboardContext } from "@/lib/dashboard/context";
 
 async function DashboardLayoutContent({ children }: { children: React.ReactNode }) {
@@ -14,6 +15,8 @@ async function DashboardLayoutContent({ children }: { children: React.ReactNode 
     redirect("/login");
   }
 
+  const superAdmin = await isSuperAdmin();
+
   return (
     <TooltipProvider>
       <DashboardShell
@@ -22,8 +25,11 @@ async function DashboardLayoutContent({ children }: { children: React.ReactNode 
         salonPhone={context.salon?.phone ?? null}
         salonTimezone={context.salon?.timezone}
         role={context.role}
+        salonOptions={context.salons}
+        activeSalonId={context.salon?.id ?? null}
         userDisplayName={context.displayName}
         userEmail={context.userEmail}
+        isSuperAdmin={superAdmin}
       >
         {children}
       </DashboardShell>

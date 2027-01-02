@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   CalendarDays,
+  Check,
   ChevronsUpDown,
   Clock,
   LayoutDashboard,
@@ -11,11 +12,14 @@ import {
   MapPin,
   Phone,
   Scissors,
+  ShieldCheck,
   Sparkles,
   Users,
 } from "lucide-react";
 import { logoutAction } from "@/lib/auth/actions";
 import { DEFAULT_TIMEZONE } from "@/lib/config";
+import { selectSalonAction } from "@/lib/dashboard/actions";
+import { type SalonSwitchOption } from "@/lib/dashboard/selection";
 import { type MembershipRole } from "@/lib/domain/types";
 import { LiveClock } from "@/components/dashboard/live-clock";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -54,8 +58,11 @@ interface DashboardShellProps {
   salonPhone?: string | null;
   salonTimezone?: string;
   role: MembershipRole | null;
+  salonOptions?: SalonSwitchOption[];
+  activeSalonId?: string | null;
   userDisplayName: string;
   userEmail: string | null;
+  isSuperAdmin?: boolean;
   children: React.ReactNode;
 }
 
@@ -104,6 +111,13 @@ const NAV_ITEMS = [
     icon: Clock,
     ready: false,
   },
+  {
+    title: "Amministrazione",
+    href: "/dashboard/admin",
+    icon: ShieldCheck,
+    ready: true,
+    superAdminOnly: true,
+  },
 ];
 
 export function DashboardShell({
@@ -112,16 +126,22 @@ export function DashboardShell({
   salonPhone,
   salonTimezone = DEFAULT_TIMEZONE,
   role,
+  salonOptions = [],
+  activeSalonId = null,
   userDisplayName,
   userEmail,
+  isSuperAdmin = false,
   children,
 }: DashboardShellProps) {
   const pathname = usePathname();
   const initials = getInitials(userDisplayName);
+  const visibleNavItems = NAV_ITEMS.filter(
+    (item) => !("superAdminOnly" in item && item.superAdminOnly) || isSuperAdmin,
+  );
   const currentNav =
-    NAV_ITEMS.find((item) => item.href === pathname) ??
-    NAV_ITEMS.find((item) => pathname.startsWith(`${item.href}/`)) ??
-    NAV_ITEMS[0];
+    visibleNavItems.find((item) => item.href === pathname) ??
+    visibleNavItems.find((item) => pathname.startsWith(`${item.href}/`)) ??
+    visibleNavItems[0];
   const title = currentNav.title;
 
   return (
@@ -136,9 +156,51 @@ export function DashboardShell({
               <p className="truncate text-sm font-bold tracking-tight text-sidebar-foreground">
                 SalonDesk
               </p>
-              <p className="truncate text-xs text-sidebar-foreground/75">
-                {salonName ?? "Nessun salone attivo"}
-              </p>
+              {salonOptions.length > 1 ? (
+                <DropdownMenu>
+                  <DropdownMenuTrigger
+                    render={
+                      <button
+                        type="button"
+                        className="mt-1 flex w-full cursor-pointer items-center justify-between gap-1.5 rounded-md border border-sidebar-border bg-sidebar-accent/60 px-2 py-1 text-left text-xs font-medium text-sidebar-foreground outline-none transition-colors hover:bg-sidebar-accent focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+                      />
+                    }
+                  >
+                    <span className="truncate">{salonName ?? "Nessun salone attivo"}</span>
+                    <ChevronsUpDown className="size-3.5 shrink-0 opacity-80" />
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="start" className="min-w-56">
+                    <DropdownMenuGroup>
+                      <DropdownMenuLabel>I tuoi saloni</DropdownMenuLabel>
+                    </DropdownMenuGroup>
+                    <DropdownMenuSeparator />
+                    {salonOptions.map((option) => (
+                      <form key={option.salonId} action={selectSalonAction}>
+                        <input type="hidden" name="salonId" value={option.salonId} />
+                        <DropdownMenuItem
+                          nativeButton
+                          render={<button type="submit" className="w-full cursor-pointer" />}
+                          className="flex items-center justify-between gap-3"
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            {option.salonId === activeSalonId ? (
+                              <Check className="size-3.5 shrink-0" />
+                            ) : null}
+                            <span className="truncate">{option.salonName}</span>
+                          </span>
+                          <Badge variant="secondary" className="text-[10px]">
+                            {ROLE_LABELS[option.role]}
+                          </Badge>
+                        </DropdownMenuItem>
+                      </form>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              ) : (
+                <p className="truncate text-xs text-sidebar-foreground/75">
+                  {salonName ?? "Nessun salone attivo"}
+                </p>
+              )}
             </div>
           </div>
 
@@ -165,7 +227,7 @@ export function DashboardShell({
             <SidebarGroupLabel>Gestionale</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>
-                {NAV_ITEMS.map((item) => {
+                {visibleNavItems.map((item) => {
                   const Icon = item.icon;
                   const isActive =
                     item.href === "/dashboard"

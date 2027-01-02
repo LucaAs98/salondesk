@@ -15,7 +15,6 @@ export type { AppointmentStatus, MembershipRole } from "@/lib/domain/types";
 export interface DashboardSalon {
   id: string;
   name: string;
-  slug: string;
   phone: string | null;
   email: string | null;
   address: string | null;
