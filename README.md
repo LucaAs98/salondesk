@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# SalonDesk
 
-## Getting Started
+Gestionale web multi-salone per saloni di parrucchieri e barber shop: agenda appuntamenti, anagrafica clienti, gestione servizi, personale e amministrazione dei saloni.
 
-First, run the development server:
+## Funzionalità implementate
+
+- **Autenticazione** con Supabase Auth (login, registrazione, recupero/password).
+- **Dashboard** con riepilogo e collegamenti rapidi.
+- **Agenda** appuntamenti per operatore, con creazione/modifica, stati e gestione conflitti.
+- **Clienti** (`/dashboard/customers`): elenco del salone attivo con ricerca, ordinamento per colonna, creazione, modifica ed eliminazione con conferma.
+- **Multi-salone**: un utente può appartenere a più saloni con ruoli diversi; il salone attivo si seleziona dalla sidebar e viene salvato nel cookie `salondesk_active_salon`.
+- **Amministrazione** (`/dashboard/admin`, solo super admin): gestione saloni, contatti del salone (telefono/email), creazione, modifica ed eliminazione saloni, membri e ruoli `OWNER`/`ADMIN`/`STAFF`.
+- **Fuso orario fisso** `Europe/Rome` per tutti i saloni; l'identificativo del salone è l'UUID (nessuno slug).
+- **Servizi** e **Orari & Assenze**: voci di menu presenti ma ancora da implementare.
+
+## Stack
+
+- [Next.js 16](https://nextjs.org) (App Router, Cache Components/PPR)
+- React 19, TypeScript
+- Tailwind CSS v4, shadcn/ui (base-ui)
+- [Supabase](https://supabase.com) (Postgres, Auth, RLS)
+
+## Avvio locale
+
+Prerequisiti: Node.js, Docker Desktop e Supabase CLI (installata tra le devDependencies).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npx supabase start      # avvia Supabase locale (http://127.0.0.1:54321)
+npx supabase db reset   # applica migration + seed demo
+npm run dev             # app su http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+La configurazione locale usa `.env.local`, che punta al database Supabase locale.
+Per lavorare contro il progetto remoto senza modificare `.env.local` si può usare `npm run col` (legge `.env.remote`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Script
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Comando                | Descrizione                        |
+| ---------------------- | ---------------------------------- |
+| `npm run dev`          | Sviluppo locale                    |
+| `npm run col`          | Sviluppo contro il Supabase remoto |
+| `npm run build`        | Build di produzione                |
+| `npm run lint`         | Lint ESLint                        |
+| `npm run format`       | Formattazione Prettier             |
+| `npm run format:check` | Verifica formattazione             |
+| `npm run seed`         | Replica il seed demo sul DB locale |
 
-## Learn More
+## Struttura
 
-To learn more about Next.js, take a look at the following resources:
+- `src/app` — pagine e layout Next.js (dashboard, auth, admin).
+- `src/components` — componenti UI e feature (agenda, clienti, dashboard, admin).
+- `src/lib` — query, Server Actions, validazioni, tipi e contesto salone.
+- `supabase/migrations` — schema versionato (fonte di verità).
+- `supabase/seed.sql` — dati demo per il salone di esempio.
+- `docs/` — documentazione operativa e specifiche funzionali.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Documentazione
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [Ambienti, deploy e stato implementazione](docs/ambiente-e-deploy.md)
+- [Analisi funzionale](docs/cliente/1.%20analisi-funzionale.md)
+- [Roadmap di sviluppo](docs/cliente/2.%20roadmap-di-sviluppo.md)
+- [Specifiche dei processi](docs/cliente/3.%20specifiche-dei-processi.md)
+- [Regole di business](docs/cliente/4.%20regole-di-business.md)

@@ -27,7 +27,7 @@ La configurazione locale è in `supabase/config.jsonc`. Le migration sono in `su
 ### Dati demo (locale e remoto)
 
 `supabase/seed.sql` crea il salone demo **Atelier Brera Barber & Hair** con 30 clienti, 9 servizi,
-3 operatori con nomi realistici, orari settimanali, assenze e un calendario fitto (~350
+3 operatori con nomi realistici, orari settimanali, assenze e un calendario fitto (~300
 appuntamenti tra -14 e +21 giorni, generati solo nei giorni/orari di apertura e senza
 sovrapposizioni). Il seed ricrea da zero solo il salone demo (id `...0001`): eventuali dati creati
 a mano su quel salone vengono sostituiti.
@@ -42,6 +42,54 @@ a mano su quel salone vengono sostituiti.
 - I nomi degli operatori sono salvati in `memberships.full_name`, così sono visibili a tutti i
   membri del salone; il nome dell'utente loggato usa `user_metadata.full_name` con fallback sulla
   membership.
+- Oltre al salone del seed, i database locale e remoto attuali contengono i saloni **Salone Luca**,
+  **Salone Gabry** e **Salone Luca 2** con 15 clienti sardi ciascuno (dati inseriti manualmente,
+  non rigenerati dal seed). Un `npx supabase db reset` locale elimina questi saloni e ripristina
+  solo il salone demo del seed.
+
+### Stato delle funzionalità
+
+| Area                 | Stato        | Note                                                                               |
+| -------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| Autenticazione       | Implementata | Login, registrazione, recupero password e callback Auth.                           |
+| Dashboard            | Implementata | Riepilogo e collegamenti rapidi.                                                   |
+| Agenda               | Implementata | Appuntamenti per operatore, creazione/modifica, stati e controllo sovrapposizioni. |
+| Clienti              | Implementata | `/dashboard/customers`: ricerca, ordinamento, CRUD completo sul salone attivo.     |
+| Multi-salone         | Implementata | Selezione salone nella sidebar, salvata nel cookie `salondesk_active_salon`.       |
+| Amministrazione      | Implementata | `/dashboard/admin` solo per super admin: saloni, contatti, membri e ruoli.         |
+| Servizi              | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                            |
+| Orari & Assenze      | Da fare      | Voce di menu presente ma disabilitata (`ready: false`).                            |
+| Prodotti/Statistiche | Da fare      | Non ancora previste nell'interfaccia.                                              |
+
+### Multi-salone e selezione del salone
+
+Un utente può essere associato a più saloni, anche con ruoli diversi (`OWNER`, `ADMIN`, `STAFF`).
+Se il menu "Salone" nella sidebar ha più opzioni, il salone attivo si seleziona da lì; la scelta
+viene salvata nel cookie `salondesk_active_salon`. Contesto, ruolo e dati mostrati nelle pagine
+(compresa l'anagrafica clienti) sono sempre quelli del salone attivo, con fallback al primo salone
+attivo dell'utente.
+
+### Clienti
+
+La pagina `/dashboard/customers` mostra i clienti del salone attivo in una tabella con:
+
+- ricerca su nome, cognome, telefono, email e note;
+- ordinamento cliccando su Nome, Cognome, Telefono, Email, Note e Aggiunto il;
+- creazione e modifica in Sheet con tutti i campi presenti a DB (nome obbligatorio, cognome,
+  telefono, email e note facoltativi);
+- eliminazione con Dialog di conferma. Se il cliente ha appuntamenti associati la cancellazione
+  viene bloccata dalla FK `appointments_customer_same_salon` (`ON DELETE RESTRICT`) e l'utente vede
+  un messaggio chiaro.
+
+L'header della pagina e l'intestazione della tabella restano fissi; scorre solo il corpo della
+tabella.
+
+### Slug, fuso orario e contatti del salone
+
+- Lo `slug` è stato rimosso dalla tabella `public.salons` (migration
+  `20270102130000_remove_salon_slug.sql`): l'identificativo univoco del salone è l'`id` UUID.
+- Il fuso orario è fisso `Europe/Rome` per tutti i saloni e non è modificabile dalla UI.
+- I contatti del salone (`phone`, `email`) si gestiscono dal pannello di amministrazione.
 
 ### Super admin e pannello amministrazione
 
@@ -50,9 +98,10 @@ utenti presenti nella tabella `public.super_admins` (confronto per email, case-i
 email confermata in Auth). Permette di:
 
 - vedere tutti i saloni;
-- creare un nuovo salone;
+- creare e modificare un salone (nome, indirizzo, telefono, email);
 - eliminare un salone e tutti i suoi dati (clienti, servizi, appuntamenti, membership, ecc.);
-- assegnare/rimuovere utenti ai saloni con ruolo OWNER, ADMIN o STAFF.
+- assegnare/rimuovere utenti ai saloni con ruolo OWNER, ADMIN o STAFF dalla Sheet membri;
+- consultare la descrizione dei ruoli dal popover "Info ruoli".
 
 Di default la migration abilita `luca@test.com` e `luca@test.it`. Per cambiare gli amministratori
 (es. per lasciare solo `luca@test.com`) eseguire la query sul DB interessato:
@@ -81,6 +130,14 @@ La migration va applicata sia in locale (`npx supabase migration up`) sia in rem
 - Schema versionato in `supabase/migrations/` (fonte di verità).
 - Per verificare l'allineamento locale/remoto: `npx supabase migration list --remote`.
 - Per applicare nuove migration al remote: `npx supabase db push --remote --yes` (da fare con attenzione).
+
+### Nota sui documenti in `docs/cliente`
+
+I quattro documenti in `docs/cliente/` sono le specifiche funzionali di riferimento del prodotto
+(usano il nome storico **BarberDesk** e includono funzionalità future/roadmap). Lo stato reale
+dell'implementazione è quello descritto in questo documento: in caso di scostamento (es. telefono
+cliente facoltativo, multi-salone già attivo, gestione servizi ancora da implementare) fa fede
+l'applicazione.
 
 ### Nota importante
 
@@ -120,4 +177,5 @@ I colori dei blocchi appuntamento per operatore sono invece in `STAFF_COLORS`
 - [x] Supabase Auth: Site URL e Redirect URLs impostati sul dominio Vercel.
 - [x] `.env.local` / `.env.remote` ignorati da git; solo `.env.example` versionato.
 - [x] Migration allineate tra locale e remote (`npx supabase migration list --remote` + `npx supabase db push --remote --yes`).
-- [ ] Funzionalità ancora fuori dall'MVP demo (es. gestione servizi/clienti, multi-salone, onboarding): da valutare prima della pubblicazione "completa".
+- [x] Gestione clienti, multi-salone e pannello super admin implementati e documentati.
+- [ ] Funzionalità ancora da completare (es. gestione servizi, orari & assenze, onboarding): da valutare prima della pubblicazione "completa".
